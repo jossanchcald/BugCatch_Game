@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PartidaController;
+use App\Http\Controllers\ReporteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -11,3 +12,4 @@ Route::get('/user', function (Request $request) {
 #Aqui van las Route::METHOD :D
 Route::get('/niveles/{id}/retos', [PartidaController::class, 'retosDelNivel']);
 Route::post('/partidas', [PartidaController::class, 'guardar'])->middleware('throttle:10,1');
+Route::post('/reportes', [ReporteController::class, 'guardar'])->middleware('throttle:10,1');
