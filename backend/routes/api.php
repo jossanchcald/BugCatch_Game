@@ -15,3 +15,4 @@ Route::get('/niveles/{id}/retos', [PartidaController::class, 'retosDelNivel']);
 Route::post('/partidas', [PartidaController::class, 'guardar'])->middleware('throttle:10,1');
 Route::post('/reportes', [ReporteController::class, 'guardar'])->middleware('throttle:10,1');
 Route::get('/progreso/{codigo}', [ProgresoController::class, 'progreso']);
+Route::get('/ranking', [ProgresoController::class, 'ranking']);
