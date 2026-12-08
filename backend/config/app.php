@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'acceso_retos' => env('ACCESO_RETOS'),
+
 ];
