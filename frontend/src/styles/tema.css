@@ -1,0 +1,159 @@
+/* (Jared) colores y medidas del juego, usen estas variables y no otra cosas @Josue @David */
+:root {
+  --fondo: #0b1026;
+  --panel: #151b3d;
+  --panel-claro: #1f2752;
+  --borde: #2e3a78;
+
+  --texto: #eef1ff;
+  --texto-suave: #9aa4d0;
+
+  --primario: #3fa7ff;
+  --primario-oscuro: #1d6fd1;
+  --acierto: #3ddc84;
+  --error: #ff4d5e;
+  --hardcore: #e5383b;
+  --estrella: #ffd23f;
+  --racha: #ff9f1c;
+
+  --fuente: 'Fredoka', sans-serif;
+  --fuente-codigo: 'JetBrains Mono', monospace;
+
+  --radio: 14px;
+  --sombra: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--fuente);
+  color: var(--texto);
+  background-color: var(--fondo);
+  /* (Jared) estrellitas del fondo hechas solo con css (lo encontre en stackOverflow)*/
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #ffffff99, transparent),
+    radial-gradient(1px 1px at 70% 15%, #ffffff77, transparent),
+    radial-gradient(2px 2px at 40% 80%, #ffffff55, transparent),
+    radial-gradient(1px 1px at 85% 60%, #ffffff88, transparent),
+    radial-gradient(1px 1px at 10% 75%, #ffffff66, transparent);
+  background-size: 400px 400px;
+}
+
+h1, h2, h3 {
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+a {
+  color: var(--primario);
+}
+
+code, pre {
+  font-family: var(--fuente-codigo);
+}
+
+.pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+}
+
+/* ---------- componentes comunes ---------- */
+
+.boton {
+  font-family: var(--fuente);
+  font-size: 18px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radio);
+  cursor: pointer;
+  color: #fff;
+  box-shadow: var(--sombra);
+  transition: transform 0.1s;
+}
+
+.boton:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.boton:disabled {
+  background: #4a516e;
+  color: #a7adc4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.boton-primario { background: var(--primario); }
+.boton-secundario { background: var(--panel-claro); border: 2px solid var(--borde); }
+.boton-peligro { background: var(--hardcore); }
+
+.tarjeta {
+  background: var(--panel);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+}
+
+.corazones, .estrellas {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.corazon-lleno { color: var(--error); }
+.corazon-vacio { color: #3a4370; }
+.estrella-llena { color: var(--estrella); }
+.estrella-vacia { color: #3a4370; }
+
+.campo {
+  font-family: var(--fuente);
+  font-size: 17px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.campo:focus {
+  outline: none;
+  border-color: var(--primario);
+}
+
+/* (Jared) el globito tapa toda la pantalla para que no se pueda tocar nada mas */
+.globito-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 22, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.globito {
+  max-width: 380px;
+  background: var(--texto);
+  color: var(--fondo);
+  border-radius: var(--radio);
+  padding: 20px 22px;
+  font-size: 18px;
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+.globito .boton {
+  margin-top: 14px;
+}

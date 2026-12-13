@@ -1,0 +1,55 @@
+import type { Reto } from '../types'
+
+// (Jared) retos de prueba del nivel 1 mientras no conectamos con el backend
+export const retosPrueba: Reto[] = [
+  {
+    id: 1,
+    nivel_id: 1,
+    hardcore: false,
+    lenguaje: 'Python',
+    codigo: 'nombre = "Carlos"\nedad = 19\nprint("Hola, nombre)\nprint("Edad:", edad)',
+    linea_error: 3,
+    tipo_error: 'lexico',
+    explicacion: 'La cadena de texto no tiene comilla de cierre, por lo que Python no puede reconocer correctamente el texto.',
+  },
+  {
+    id: 2,
+    nivel_id: 1,
+    hardcore: false,
+    lenguaje: 'Python',
+    codigo: 'precios = [10, 20, 30]\nfor precio in precios\n    print(precio)',
+    linea_error: 2,
+    tipo_error: 'sintactico',
+    explicacion: 'La instrucción for debe terminar con dos puntos para indicar el inicio del bloque.',
+  },
+  {
+    id: 3,
+    nivel_id: 1,
+    hardcore: false,
+    lenguaje: 'Python',
+    codigo: 'productos = ["pan", "leche", "arroz"]\ncantidad = len(productos)\nprint(cantida)',
+    linea_error: 3,
+    tipo_error: 'semantico',
+    explicacion: 'La variable se declaró como cantidad, pero se intenta utilizar cantida, que no existe.',
+  },
+  {
+    id: 4,
+    nivel_id: 1,
+    hardcore: false,
+    lenguaje: 'Python',
+    codigo: 'precio = 15.50\ncantidad = "3"\ntotal = precio * cantidad\nprint(total)',
+    linea_error: 3,
+    tipo_error: 'semantico',
+    explicacion: 'Se intenta multiplicar un número decimal por un texto. Para realizar este cálculo, la cantidad debe convertirse primero a un valor numérico.',
+  },
+  {
+    id: 5,
+    nivel_id: 1,
+    hardcore: false,
+    lenguaje: 'Python',
+    codigo: 'def calcular_promedio(a, b):\n    promedio = (a + b) / 2\n    return promedio\nresultado = calcular_promedio(8, 10\nprint(resultado)',
+    linea_error: 4,
+    tipo_error: 'sintactico',
+    explicacion: 'Falta cerrar el paréntesis de la llamada a calcular_promedio.',
+  },
+]
