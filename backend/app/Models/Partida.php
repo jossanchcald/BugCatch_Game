@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Partida extends Model
 {
-    protected $fillable = ['jugador_id', 'nivel_id', 'aciertos', 'tiempo_total', 'puntaje', 'estrellas'];
+    protected $fillable = ['jugador_id', 'nivel_id', 'hardcore', 'aciertos', 'tiempo_total', 'puntaje', 'estrellas'];
 }
