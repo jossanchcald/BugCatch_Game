@@ -50,37 +50,32 @@ class ProgresoController extends Controller
 
     public function ranking(Request $request)
     {
-        // (Leiner) ?nivel=ID es opcional: sin el sale el ranking general
+        // (Leiner) ?nivel=ID y ?modo=hardcore son opcionales: sin nada sale el ranking general normal
         $datos = $request->validate([
             'nivel' => 'nullable|integer|exists:niveles,id',
+            'modo' => 'nullable|in:normal,hardcore',
         ]);
         $nivel = $datos['nivel'] ?? null;
+        $hardcore = ($datos['modo'] ?? 'normal') === 'hardcore';
 
-        // (Leiner) paso 1: el mejor puntaje de cada jugador en cada nivel
-        $mejores = DB::table('partidas')
-            ->select('jugador_id', 'nivel_id')
-            ->selectRaw('MAX(puntaje) as puntaje')
-            ->when($nivel, fn ($q) => $q->where('nivel_id', $nivel))
-            ->groupBy('jugador_id', 'nivel_id');
+        // (Leiner) paso 1: numero las partidas de cada jugador en cada nivel de mejor a peor
+        // (Leiner) mejor = mas puntaje, si empata menos tiempo y si sigue empatado la primera que hizo
+        $partidas = DB::table('partidas')
+            ->select('jugador_id', 'puntaje', 'tiempo_total', 'created_at')
+            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY jugador_id, nivel_id ORDER BY puntaje DESC, tiempo_total ASC, created_at ASC, id ASC) as orden')
+            ->where('hardcore', $hardcore) // (Leiner) cada modo tiene su propio ranking
+            ->when($nivel, fn ($q) => $q->where('nivel_id', $nivel));
 
-        // (Leiner) paso 2: cuando logro ese mejor puntaje (la primera vez, si lo repitio)
-        $logros = DB::table('partidas as p')
-            ->joinSub($mejores, 'm', function ($join) {
-                $join->on('p.jugador_id', '=', 'm.jugador_id')
-                    ->on('p.nivel_id', '=', 'm.nivel_id')
-                    ->on('p.puntaje', '=', 'm.puntaje');
-            })
-            ->select('m.jugador_id', 'm.nivel_id', 'm.puntaje')
-            ->selectRaw('MIN(p.created_at) as logrado')
-            ->groupBy('m.jugador_id', 'm.nivel_id', 'm.puntaje');
-
-        // (Leiner) paso 3: sumo los mejores de cada nivel; en empate gana quien completo ese total antes
+        // (Leiner) paso 2: me quedo con la mejor de cada nivel y las sumo
+        // (Leiner) desempate: mas puntaje, luego menos tiempo y luego quien completo ese total antes
         $ranking = DB::table('jugadores as j')
-            ->joinSub($logros, 'l', 'l.jugador_id', '=', 'j.id')
+            ->joinSub($partidas, 'm', 'm.jugador_id', '=', 'j.id')
+            ->where('m.orden', 1)
             ->select('j.apodo', 'j.codigo')
-            ->selectRaw('SUM(l.puntaje) as puntaje, MAX(l.logrado) as logrado')
+            ->selectRaw('SUM(m.puntaje) as puntaje, SUM(m.tiempo_total) as tiempo, MAX(m.created_at) as logrado')
             ->groupBy('j.id', 'j.apodo', 'j.codigo')
             ->orderByDesc('puntaje')
+            ->orderBy('tiempo')
             ->orderBy('logrado')
             ->orderBy('j.id')
             ->limit(10)
@@ -91,10 +86,12 @@ class ProgresoController extends Controller
                 'apodo' => $fila->apodo,
                 'codigo' => $fila->codigo,
                 'puntaje' => (int) $fila->puntaje,
+                'tiempo' => (int) $fila->tiempo,
                 'logrado' => $fila->logrado,
             ]);
 
         return response()->json([
+            'modo' => $hardcore ? 'hardcore' : 'normal',
             'nivel' => $nivel ? Nivel::find($nivel) : null,
             'ranking' => $ranking,
         ]);
