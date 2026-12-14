@@ -4,6 +4,7 @@
   --panel: #151b3d;
   --panel-claro: #1f2752;
   --borde: #2e3a78;
+  --contorno: #05081a;
 
   --texto: #eef1ff;
   --texto-suave: #9aa4d0;
@@ -20,7 +21,7 @@
   --fuente-codigo: 'JetBrains Mono', monospace;
 
   --radio: 14px;
-  --sombra: 0 6px 0 rgba(0, 0, 0, 0.35);
+  --sombra: 0 6px 0 var(--contorno);
 }
 
 * {
@@ -71,37 +72,50 @@ code, pre {
 .boton {
   font-family: var(--fuente);
   font-size: 18px;
-  font-weight: 600;
-  padding: 12px 24px;
-  border: none;
-  border-radius: var(--radio);
+  font-weight: 700;
+  padding: 12px 24px 14px;
+  border: 3px solid var(--contorno);
+  border-radius: 16px;
   cursor: pointer;
   color: #fff;
-  box-shadow: var(--sombra);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  /* (Jared) brillo arriba y sombra abajo para que el boton se vea como de caricatura */
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.3), var(--sombra);
   transition: transform 0.1s;
 }
 
+.boton:hover {
+  filter: brightness(1.08);
+}
+
 .boton:active {
-  transform: translateY(3px);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  transform: translateY(4px);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.3), 0 2px 0 var(--contorno);
+}
+
+.boton:focus-visible {
+  outline: 3px solid var(--estrella);
+  outline-offset: 3px;
 }
 
 .boton:disabled {
   background: #4a516e;
   color: #a7adc4;
   cursor: not-allowed;
-  box-shadow: none;
+  filter: none;
+  transform: none;
 }
 
 .boton-primario { background: var(--primario); }
-.boton-secundario { background: var(--panel-claro); border: 2px solid var(--borde); }
+.boton-secundario { background: #4a58b8; }
 .boton-peligro { background: var(--hardcore); }
 
 .tarjeta {
   background: var(--panel);
-  border: 2px solid var(--borde);
+  border: 3px solid var(--contorno);
   border-radius: var(--radio);
   padding: 20px;
+  box-shadow: var(--sombra);
 }
 
 .corazones, .estrellas {
@@ -121,15 +135,25 @@ code, pre {
   font-size: 17px;
   width: 100%;
   padding: 10px 14px;
-  border-radius: 10px;
-  border: 2px solid var(--borde);
-  background: var(--fondo);
-  color: var(--texto);
+  border-radius: 12px;
+  border: 3px solid var(--contorno);
+  background: #f4f6ff;
+  color: var(--fondo);
+  box-shadow: 0 4px 0 var(--contorno);
+}
+
+.campo::placeholder {
+  color: #7a82a8;
+}
+
+.campo-error {
+  border-color: var(--error);
+  box-shadow: 0 4px 0 var(--error);
 }
 
 .campo:focus {
-  outline: none;
-  border-color: var(--primario);
+  outline: 3px solid var(--primario);
+  outline-offset: 2px;
 }
 
 /* (Jared) el globito tapa toda la pantalla para que no se pueda tocar nada mas */
@@ -150,6 +174,7 @@ code, pre {
   border-radius: var(--radio);
   padding: 20px 22px;
   font-size: 18px;
+  border: 3px solid var(--contorno);
   box-shadow: var(--sombra);
   text-align: center;
 }
