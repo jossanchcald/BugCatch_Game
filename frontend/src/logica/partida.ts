@@ -9,6 +9,13 @@ interface Respuesta {
   linea: number | null
 }
 
+export interface Jugada {
+  reto: Reto
+  correcta: boolean
+  porTiempo: boolean
+  linea: number | null
+}
+
 interface EstadoPartida {
   retos: Reto[]
   hardcore: boolean
@@ -22,8 +29,9 @@ interface EstadoPartida {
   tiempoMaximo: number
   tiempoTotal: number
   linea: number | null
-  fase: 'jugando' | 'respondido'
+  fase: 'jugando' | 'respondido' | 'terminado'
   respuesta: Respuesta | null
+  historial: Jugada[]
   emergenciaUsada: boolean
   pista: TipoError | null
   globito: Ayuda | null
@@ -37,6 +45,8 @@ type Accion =
   | { tipo: 'emergencia' }
   | { tipo: 'siguiente' }
   | { tipo: 'cerrarGlobito' }
+  | { tipo: 'terminar' }
+  | { tipo: 'reiniciar'; estado: EstadoPartida }
 
 export const RETOS_POR_PARTIDA = 5
 
@@ -44,6 +54,14 @@ export const nombreTipo: Record<TipoError, string> = {
   lexico: 'léxico',
   sintactico: 'sintáctico',
   semantico: 'semántico',
+}
+
+// (Jared) en hardcore no hay estrellas, en normal 1 por pasar, 2 desde 500 y 3 desde 750
+export function estrellas(vidas: number, puntaje: number, hardcore: boolean) {
+  if (vidas === 0 || hardcore) return 0
+  if (puntaje >= 750) return 3
+  if (puntaje >= 500) return 2
+  return 1
 }
 
 // (Jared) x1 al inicio, x1.5 con 2 aciertos seguidos y x2 desde el tercero
@@ -72,6 +90,7 @@ export function crearEstado(retos: Reto[], segundos: number, hardcore: boolean, 
     linea: null,
     fase: 'jugando',
     respuesta: null,
+    historial: [],
     emergenciaUsada: false,
     pista: null,
     globito: vistas.includes('linea') ? null : 'linea',
@@ -90,6 +109,7 @@ function fallar(estado: EstadoPartida, porTiempo: boolean): EstadoPartida {
     tiempoTotal: estado.tiempoTotal + estado.tiempoMaximo - (porTiempo ? 0 : estado.tiempo),
     fase: 'respondido',
     respuesta: { correcta: false, porTiempo, puntos: 0, linea: estado.linea },
+    historial: [...estado.historial, { reto: estado.retos[estado.indice], correcta: false, porTiempo, linea: estado.linea }],
     globito: mostrarCorazones ? 'corazones' : null,
   }
 }
@@ -129,6 +149,7 @@ export function partidaReducer(estado: EstadoPartida, accion: Accion): EstadoPar
         tiempoTotal: estado.tiempoTotal + estado.tiempoMaximo - estado.tiempo,
         fase: 'respondido',
         respuesta: { correcta: true, porTiempo: false, puntos, linea: estado.linea },
+        historial: [...estado.historial, { reto, correcta: true, porTiempo: false, linea: estado.linea }],
       }
     }
 
@@ -166,6 +187,15 @@ export function partidaReducer(estado: EstadoPartida, accion: Accion): EstadoPar
     case 'cerrarGlobito': {
       if (!estado.globito) return estado
       return { ...estado, vistas: [...estado.vistas, estado.globito], globito: null }
+    }
+
+    case 'terminar': {
+      if (estado.fase !== 'respondido') return estado
+      return { ...estado, fase: 'terminado' }
+    }
+
+    case 'reiniciar': {
+      return accion.estado
     }
   }
 }

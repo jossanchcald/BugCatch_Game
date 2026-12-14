@@ -1,11 +1,13 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Boton from '../components/Boton'
 import Corazones from '../components/Corazones'
 import Globito from '../components/Globito'
+import Resultado from '../components/Resultado'
 import { niveles } from '../data/niveles'
+import { progresoPrueba } from '../data/progreso'
 import { retosPrueba } from '../data/retos'
-import { RETOS_POR_PARTIDA, crearEstado, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
+import { RETOS_POR_PARTIDA, crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
 import type { Ayuda } from '../logica/partida'
 import type { TipoError } from '../types'
 import '../styles/partida.css'
@@ -51,20 +53,24 @@ export default function Partida() {
   const nivel = niveles.find((n) => n.id === Number(nivelId))
 
   // (Jared) por ahora los retos salen de data/retos.ts, al conectar se piden a /api/niveles/{id}/retos
-  const [estado, dispatch] = useReducer(partidaReducer, null, () =>
-    crearEstado(
+  function nuevaPartida() {
+    return crearEstado(
       retosPrueba.filter((r) => r.nivel_id === nivel?.id && r.hardcore === hardcore),
       nivel?.segundos ?? 0,
       hardcore,
       leerAyudasVistas(),
-    ),
-  )
+    )
+  }
+
+  const [estado, dispatch] = useReducer(partidaReducer, null, nuevaPartida)
+  const [saliendo, setSaliendo] = useState(false)
 
   useEffect(() => {
-    if (estado.fase !== 'jugando' || estado.globito) return
+    // (Jared) el tiempo tambien se pausa mientras pregunta si quiere salir
+    if (estado.fase !== 'jugando' || estado.globito || saliendo) return
     const id = setInterval(() => dispatch({ tipo: 'tick' }), 1000)
     return () => clearInterval(id)
-  }, [estado.fase, estado.globito])
+  }, [estado.fase, estado.globito, saliendo])
 
   // (Jared) si el nivel no existe o no tiene 5 retos en este modo no se puede jugar
   if (!nivel || estado.retos.length < RETOS_POR_PARTIDA) {
@@ -96,10 +102,19 @@ export default function Partida() {
   return (
     <div className="pagina partida">
       <header className="partida-cabecera">
-        <h1>
-          Nivel {nivel.id}: {nivel.materia}
-          {hardcore && <span className="etiqueta-hardcore">Hardcore</span>}
-        </h1>
+        <div className="partida-titulo">
+          <Boton
+            variante="secundario"
+            className={respuesta && esUltimo ? 'partida-salir partida-salir-oculto' : 'partida-salir'}
+            onClick={() => setSaliendo(true)}
+          >
+            Salir
+          </Boton>
+          <h1>
+            Nivel {nivel.id}: {nivel.materia}
+            {hardcore && <span className="etiqueta-hardcore">Hardcore</span>}
+          </h1>
+        </div>
 
         <div className="partida-datos">
           <div className="dato">
@@ -132,7 +147,7 @@ export default function Partida() {
         </div>
       </section>
 
-      {respuesta ? (
+      {estado.fase === 'terminado' ? null : respuesta ? (
         <section className={respuesta.correcta ? 'aviso aviso-bien' : 'aviso aviso-mal'} aria-live="polite">
           <div>
             <h2>
@@ -150,7 +165,7 @@ export default function Partida() {
             <p>{reto.explicacion}</p>
           </div>
           {esUltimo ? (
-            <Boton onClick={() => navigate('/mapa')}>Volver al mapa</Boton>
+            <Boton onClick={() => dispatch({ tipo: 'terminar' })}>Ver resultado</Boton>
           ) : (
             <Boton onClick={() => dispatch({ tipo: 'siguiente' })}>Siguiente</Boton>
           )}
@@ -176,17 +191,44 @@ export default function Partida() {
         </section>
       )}
 
-      {!(respuesta && esUltimo) && (
+      {!hardcore && !(respuesta && esUltimo) && (
         <footer className="partida-pie">
-          {!hardcore && (
-            <Boton variante="peligro" disabled={!puedeEmergencia} onClick={() => dispatch({ tipo: 'emergencia' })}>
-              Emergencia
-            </Boton>
-          )}
-          <Boton variante="secundario" className="partida-salir" onClick={() => navigate('/mapa')}>
-            Salir
+          <Boton variante="peligro" disabled={!puedeEmergencia} onClick={() => dispatch({ tipo: 'emergencia' })}>
+            Emergencia
           </Boton>
         </footer>
+      )}
+
+      {saliendo && (
+        <div className="globito-fondo">
+          <div className="globito" role="dialog" aria-modal="true">
+            <div>¿Seguro que quieres salir? Vas a perder el avance de este nivel</div>
+            <div className="salir-botones">
+              <Boton onClick={() => setSaliendo(false)}>Seguir jugando</Boton>
+              <Boton variante="peligro" onClick={() => navigate('/mapa')}>
+                Salir
+              </Boton>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {estado.fase === 'terminado' && (
+        <Resultado
+          nivel={nivel}
+          siguiente={niveles.find((n) => n.id === nivel.id + 1)}
+          // (Jared) por ahora sale del progreso de prueba, al conectar viene de /api/progreso
+          siguientePasadoEnNormal={(progresoPrueba.find((p) => p.id === nivel.id + 1)?.estrellas ?? 0) > 0}
+          hardcore={hardcore}
+          historial={estado.historial}
+          puntaje={estado.puntaje}
+          aciertos={estado.aciertos}
+          tiempoTotal={estado.tiempoTotal}
+          vidas={estado.vidas}
+          estrellas={estrellas(estado.vidas, estado.puntaje, hardcore)}
+          onReintentar={() => dispatch({ tipo: 'reiniciar', estado: nuevaPartida() })}
+          onMapa={() => navigate('/mapa')}
+        />
       )}
 
       {estado.globito && <Globito texto={textosAyuda[estado.globito]} onEntendido={cerrarGlobito} />}
