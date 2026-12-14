@@ -25,11 +25,16 @@ class RetoController extends Controller
             return response()->json(['message' => 'Clave de acceso incorrecta.'], 403);
         }
 
+        $request->validate([
+            'modo' => 'sometimes|in:normal,hardcore',
+        ]);
+
         // (Josue) se arma el query get a la tabla de retos con los filtros opcionales
         $retos = Reto::query()
             ->when($request->query('nivel_id'), fn ($q, $nivel) => $q->where('nivel_id', $nivel))
             ->when($request->query('lenguaje'), fn ($q, $lenguaje) => $q->where('lenguaje', $lenguaje))
             ->when($request->query('tipo_error'), fn ($q, $tipo) => $q->where('tipo_error', $tipo))
+            ->when($request->query('modo'), fn ($q, $modo) => $q->where('hardcore', $modo === 'hardcore'))
             ->orderBy('id') // (Josue) se ordena para q la respuesta tenga el mismo orden siempre
             ->get();
 
@@ -50,6 +55,7 @@ class RetoController extends Controller
             'linea_error' => 'required|integer|min:1',
             'tipo_error' => 'required|in:lexico,sintactico,semantico',
             'explicacion' => 'required|string|max:300',
+            'hardcore' => 'sometimes|boolean',
         ]);
 
         // (Josue) se validan las reglas q dependen de mas de un campo
@@ -75,6 +81,7 @@ class RetoController extends Controller
         }
 
         // (Josue) se inserta la fila si todo está correcto
+        $datos['hardcore'] = $request->boolean('hardcore');
         $reto = Reto::create($datos);
 
         return response()->json($reto, 201);

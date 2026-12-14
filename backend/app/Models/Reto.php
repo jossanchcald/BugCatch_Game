@@ -6,5 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Reto extends Model
 {
-    protected $fillable = ['nivel_id', 'lenguaje', 'codigo', 'linea_error', 'tipo_error', 'explicacion'];
+    protected $fillable = ['nivel_id', 'hardcore', 'lenguaje', 'codigo', 'linea_error', 'tipo_error', 'explicacion'];
+
+    protected $casts = ['hardcore' => 'boolean'];
 }
