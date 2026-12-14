@@ -22,7 +22,7 @@ interface Props {
   onMapa: () => void
 }
 
-const MAX_REPORTE = 200
+const MAX_REPORTE = 300
 
 function Flecha({ girar = false }: { girar?: boolean }) {
   return (
