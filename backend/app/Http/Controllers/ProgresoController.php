@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Jugador;
 use App\Models\Nivel;
 use App\Models\Partida;
+use App\Models\Reto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,31 +16,53 @@ class ProgresoController extends Controller
         // (Leiner) si el codigo no existe responde 404
         $jugador = Jugador::where('codigo', $codigo)->firstOrFail();
 
-        // (Leiner) un jugador puede repetir un nivel, asi que me quedo con lo mejor de cada nivel
+        // (Leiner) un jugador puede repetir un nivel, asi que me quedo con lo mejor de cada nivel y modo
+        // (Leiner) en hardcore hay un solo corazon, asi que superarlo es acertar los 5 retos
         $mejores = Partida::where('jugador_id', $jugador->id)
-            ->selectRaw('nivel_id, MAX(estrellas) as estrellas, MAX(puntaje) as puntaje')
+            ->selectRaw('nivel_id, hardcore, MAX(estrellas) as estrellas, MAX(puntaje) as puntaje, MAX(aciertos = 5) as superado')
+            ->groupBy('nivel_id', 'hardcore')
+            ->get();
+        $normales = $mejores->where('hardcore', false)->keyBy('nivel_id');
+        $hardcores = $mejores->where('hardcore', true)->keyBy('nivel_id');
+
+        // (Leiner) cuantos retos tiene cada nivel en cada modo, para saber si se puede jugar
+        $retos = Reto::selectRaw('nivel_id, SUM(hardcore = 0) as normales, SUM(hardcore = 1) as hardcores')
             ->groupBy('nivel_id')
             ->get()
             ->keyBy('nivel_id');
 
         $niveles = [];
         $desbloqueado = true; // (Leiner) el nivel 1 siempre esta abierto
+        $anteriorHardcore = true; // (Leiner) el nivel 1 no necesita un hardcore anterior
 
         foreach (Nivel::orderBy('id')->get() as $nivel) {
-            $mejor = $mejores->get($nivel->id);
-            $estrellas = $mejor ? (int) $mejor->estrellas : 0;
+            $normal = $normales->get($nivel->id);
+            $hardcore = $hardcores->get($nivel->id);
+            $cuantos = $retos->get($nivel->id);
+
+            $estrellas = $normal ? (int) $normal->estrellas : 0;
+            $superado = $hardcore ? (bool) $hardcore->superado : false;
 
             $niveles[] = [
                 'id' => $nivel->id,
                 'materia' => $nivel->materia,
                 'lenguaje' => $nivel->lenguaje,
                 'estrellas' => $estrellas,
-                'puntaje' => $mejor ? (int) $mejor->puntaje : 0,
+                'puntaje' => $normal ? (int) $normal->puntaje : 0,
                 'desbloqueado' => $desbloqueado,
+                // (Leiner) hardcore: pasar este nivel en normal y, desde el 2, superar el anterior en hardcore
+                'hardcore' => [
+                    'desbloqueado' => $estrellas >= 1 && $anteriorHardcore,
+                    'superado' => $superado,
+                    'puntaje' => $hardcore ? (int) $hardcore->puntaje : 0,
+                ],
+                // (Leiner) se puede jugar si tiene al menos 5 retos en cada modo
+                'jugable' => $cuantos && $cuantos->normales >= 5 && $cuantos->hardcores >= 5,
             ];
 
             // (Leiner) el siguiente nivel se abre solo si en este gano al menos 1 estrella
             $desbloqueado = $desbloqueado && $estrellas >= 1;
+            $anteriorHardcore = $superado;
         }
 
         return response()->json([
