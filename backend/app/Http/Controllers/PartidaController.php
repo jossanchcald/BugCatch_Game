@@ -11,18 +11,32 @@ use Illuminate\Validation\ValidationException;
 
 class PartidaController extends Controller
 {
-    public function retosDelNivel($id)
+    public function retosDelNivel(Request $request, $id)
     {
-        $nivel = Nivel::findOrFail($id);
+        $request->validate(['modo' => 'nullable|in:normal,hardcore']);
 
-        // (Jared) saco 5 al azar para que cada partida no salga igual
+        $nivel = Nivel::findOrFail($id);
+        $hardcore = $request->query('modo') === 'hardcore';
+
+        // (Jared) saco 5 al azar del modo elegido para que cada partida no salga igual
         $retos = Reto::where('nivel_id', $nivel->id)
+            ->where('hardcore', $hardcore)
             ->inRandomOrder()
             ->limit(5)
             ->get();
 
+        // (Jared) si el nivel aun no tiene 5 retos en este modo no deja empezar la partida porque no tendría lógica
+        if ($retos->count() < 5) {
+            return response()->json([
+                'message' => 'Este nivel todavía no tiene suficientes retos en este modo.',
+            ], 422);
+        }
+
         return response()->json([
             'nivel' => $nivel,
+            'modo' => $hardcore ? 'hardcore' : 'normal',
+            // (Jared) en hardcore hay 10 segundos menos por reto
+            'segundos' => $hardcore ? $nivel->segundos - 10 : $nivel->segundos,
             'retos' => $retos,
         ]);
     }
