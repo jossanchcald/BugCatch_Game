@@ -1,0 +1,279 @@
+/* (Jared) todo va centrado en la pantalla para que no quede vacio abajo porque se ve feo*/
+.partida {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+}
+
+.partida-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.partida-cabecera h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  font-size: 28px;
+}
+
+.etiqueta-hardcore {
+  font-size: 15px;
+  padding: 4px 12px;
+  color: #fff;
+  background: var(--hardcore);
+  border: 3px solid var(--contorno);
+  border-radius: 10px;
+}
+
+.partida-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 14px;
+  font-size: 18px;
+  font-weight: 600;
+  background: var(--panel-claro);
+  border: 3px solid var(--contorno);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--contorno);
+}
+
+.dato-racha {
+  color: var(--racha);
+}
+
+.dato-tiempo {
+  min-width: 82px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dato-urgente {
+  background: var(--error);
+  color: #fff;
+}
+
+/* (Jared) el codigo va en una ventanita tipo editor con el nombre del archivo arriba */
+.codigo {
+  background: #070b1f;
+  border: 3px solid var(--contorno);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.codigo-pestana {
+  display: inline-block;
+  padding: 6px 16px;
+  font-family: var(--fuente-codigo);
+  font-size: 14px;
+  color: var(--texto-suave);
+  background: var(--panel);
+  border-right: 3px solid var(--contorno);
+  border-bottom: 3px solid var(--contorno);
+  border-bottom-right-radius: 10px;
+}
+
+.codigo-lineas {
+  padding: 10px 0 14px;
+  overflow-x: auto;
+}
+
+.linea {
+  display: flex;
+  width: 100%;
+  min-width: max-content;
+  padding: 6px 18px 6px 0;
+  font-size: 18px;
+  color: var(--texto);
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 5px solid transparent;
+  cursor: pointer;
+}
+
+.linea:hover:not(:disabled) {
+  background: rgba(63, 167, 255, 0.08);
+}
+
+.linea:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: -2px;
+}
+
+.linea:disabled {
+  cursor: default;
+}
+
+.linea code {
+  white-space: pre;
+}
+
+.linea-numero {
+  width: 48px;
+  flex-shrink: 0;
+  padding-right: 16px;
+  font-family: var(--fuente-codigo);
+  color: #4f5a8f;
+  text-align: right;
+  user-select: none;
+}
+
+.linea-elegida {
+  background: rgba(63, 167, 255, 0.18);
+  border-left-color: var(--primario);
+}
+
+.linea-correcta {
+  background: rgba(61, 220, 132, 0.18);
+  border-left-color: var(--acierto);
+}
+
+.linea-incorrecta {
+  background: rgba(255, 77, 94, 0.18);
+  border-left-color: var(--error);
+}
+
+.respuesta-pregunta {
+  margin: 0 0 12px 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fichas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* (Jared) los tipos de error van claros para que no se confundan con los botones normales */
+.ficha {
+  font-family: var(--fuente);
+  font-size: 20px;
+  font-weight: 700;
+  padding: 16px 12px;
+  color: var(--fondo);
+  background: #f4f6ff;
+  border: 3px solid var(--contorno);
+  border-radius: 16px;
+  box-shadow: inset 0 -5px 0 rgba(11, 16, 38, 0.12), var(--sombra);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.ficha:hover:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.ficha:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: inset 0 -5px 0 rgba(11, 16, 38, 0.12), 0 2px 0 var(--contorno);
+}
+
+.ficha:focus-visible {
+  outline: 3px solid var(--estrella);
+  outline-offset: 3px;
+}
+
+.ficha:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* (Jared) amarillo suave porque es una pista, el rojo lo dejo solo para errores */
+.ficha-pista {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 3px #f2c12e, var(--sombra);
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
+  background: var(--panel);
+  border: 3px solid var(--contorno);
+  border-left-width: 10px;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.aviso-bien {
+  border-left-color: var(--acierto);
+}
+
+.aviso-mal {
+  border-left-color: var(--error);
+}
+
+.aviso h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.aviso-bien h2 {
+  color: var(--acierto);
+}
+
+.aviso-mal h2 {
+  color: var(--error);
+}
+
+.aviso p {
+  margin: 4px 0 0;
+  max-width: 70ch;
+  line-height: 1.45;
+}
+
+.aviso-solucion {
+  font-weight: 600;
+}
+
+.aviso .boton {
+  flex-shrink: 0;
+}
+
+.partida-pie {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.partida-pie .boton {
+  min-width: 170px;
+}
+
+.partida-salir {
+  margin-left: auto;
+}
+
+@media (max-width: 700px) {
+  .partida-cabecera h1 {
+    font-size: 22px;
+  }
+
+  .fichas {
+    grid-template-columns: 1fr;
+  }
+
+  .aviso {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

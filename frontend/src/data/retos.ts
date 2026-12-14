@@ -1,6 +1,6 @@
 import type { Reto } from '../types'
 
-// (Jared) retos de prueba del nivel 1 mientras no conectamos con el backend
+// (Jared) retos de prueba del nivel 1 (normal y hardcore) mientras no conectamos con el backend
 export const retosPrueba: Reto[] = [
   {
     id: 1,
@@ -52,4 +52,55 @@ export const retosPrueba: Reto[] = [
     tipo_error: 'sintactico',
     explicacion: 'Falta cerrar el paréntesis de la llamada a calcular_promedio.',
   },
+  {
+    id: 6,
+    nivel_id: 1,
+    hardcore: true,
+    lenguaje: 'Python',
+    codigo: 'ventas = [120, 150, 90, 180]\ntotal = 0\n$moneda = "USD"\nfor venta in ventas:\n    total += venta\nprint("Total:", total)',
+    linea_error: 3,
+    tipo_error: 'lexico',
+    explicacion: 'El símbolo $ no puede utilizarse en un nombre de variable de Python.',
+  },
+  {
+    id: 7,
+    nivel_id: 1,
+    hardcore: true,
+    lenguaje: 'Python',
+    codigo: 'productos = ["teclado", "mouse", "monitor"]\ncantidades = [2, 5, 1]\ntotal = sum(cantidades)\nprint("Unidades registradas: " + total)\nprint("Cantidad de productos:", len(productos))',
+    linea_error: 4,
+    tipo_error: 'semantico',
+    explicacion: 'Se intenta concatenar una cadena de texto con un número entero. Para mostrar ambos valores juntos, el número debe convertirse a texto o deben separarse los argumentos de print.',
+  },
+  {
+    id: 8,
+    nivel_id: 1,
+    hardcore: true,
+    lenguaje: 'Python',
+    codigo: 'nota = 8.5\nif nota >= 9:\n    print("Excelente")\nelse if nota >= 7:\n    print("Aprobado")\nelse:\n    print("Reprobado")',
+    linea_error: 4,
+    tipo_error: 'sintactico',
+    explicacion: 'Python utiliza elif para comprobar otra condición dentro de una estructura condicional. La expresión else if no es válida en este lenguaje.',
+  },
+  {
+    id: 9,
+    nivel_id: 1,
+    hardcore: true,
+    lenguaje: 'Python',
+    codigo: 'inventario = {"teclado": 5, "mouse": 8, "monitor": 2}\nfor producto, cantidad in inventario.items():\n    if cantidad < 3:\n    print("Reponer:", producto)\n    else:\n        print("Disponible:", producto)',
+    linea_error: 4,
+    tipo_error: 'sintactico',
+    explicacion: 'La instrucción print no está indentada dentro del bloque del if. Debe tener una indentación mayor que la línea de la condición.',
+  },
+  {
+    id: 10,
+    nivel_id: 1,
+    hardcore: true,
+    lenguaje: 'Python',
+    codigo: 'def obtener_mayores(numeros, limite):\n    resultado = []\n    for numero in numeros:\n        if numero > limite:\n            resultado.append(numero)\n    return resultado\n\ndatos = [4, 12, 7, 18, 3]\nmayores = obtener_mayores(datos, 10)\nprint("Mayores:", mayores)\nprint("Cantidad:", mayores.length)',
+    linea_error: 11,
+    tipo_error: 'semantico',
+    explicacion: 'Las listas de Python no tienen el atributo length. Para obtener la cantidad de elementos se usa len(mayores).',
+  },
 ]
+
