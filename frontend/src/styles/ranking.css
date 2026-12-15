@@ -126,12 +126,6 @@
   font-weight: 700;
 }
 
-.ranking-codigo {
-  display: block;
-  font-size: 14px;
-  color: var(--texto-suave);
-}
-
 .ranking-posicion {
   display: inline-grid;
   place-items: center;

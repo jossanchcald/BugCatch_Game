@@ -92,9 +92,9 @@ export default function Ranking() {
                   <td>
                     <span className={`ranking-posicion ranking-posicion-${fila.posicion}`}>{fila.posicion}</span>
                   </td>
+                  {/* (Leiner) solo el nombre: el codigo no se muestra para que nadie lo copie y juegue como otro */}
                   <td>
                     <strong>{fila.apodo}</strong>
-                    <span className="ranking-codigo">{fila.codigo}</span>
                   </td>
                   <td className="ranking-numero ranking-puntaje">{fila.puntaje}</td>
                   <td className="ranking-numero">{formatoTiempo(fila.tiempo)}</td>
