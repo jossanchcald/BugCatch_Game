@@ -1,0 +1,743 @@
+/* Clave */
+.gestion-clave {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gestion-clave-caja {
+  width: 100%;
+  max-width: 400px;
+}
+
+.gestion-clave-caja form {
+  display: grid;
+  gap: 15px;
+}
+
+.gestion-clave-caja label {
+  padding-left: 4px;
+  font-weight: 600;
+}
+
+.gestion-error {
+  position: relative;
+  justify-self: start;
+  margin: 0px 0 -5px;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--error);
+  border: 3px solid var(--contorno);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--contorno);
+  animation: temblor 0.35s;
+}
+
+.gestion-error::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 18px;
+  width: 12px;
+  height: 12px;
+  background: var(--error);
+  border-top: 3px solid var(--contorno);
+  border-left: 3px solid var(--contorno);
+  transform: rotate(45deg);
+}
+
+@keyframes temblor {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestion-error {
+    animation: none;
+  }
+}
+
+.gestion-botones {
+  display: flex;
+  gap: 12px;
+  margin-top: 0px;
+}
+
+/* Formulario */
+/* (Josue) la pagina de gestion es mas ancha que las demas para que quepan las dos tarjetas */
+.pagina.gestion-pagina {
+  max-width: 1600px;
+}
+
+/* Paneles que se minimizan */
+.gestion-grid {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+/* (Josue) flex-basis en px en los dos estados para que la transicion sea suave */
+.tarjeta.gestion-panel {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 0px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  transition: flex 0.4s ease;
+}
+
+/* (Josue) la franja se estira para igualar la altura de la otra tarjeta */
+.tarjeta.gestion-panel-min {
+  flex: 0 0 76px;
+  align-self: stretch;
+}
+
+/* (Josue) min-width evita que el contenido se aplaste mientras la tarjeta se encoge, la tarjeta lo recorta */
+.gestion-panel-contenido {
+  box-sizing: border-box;
+  min-width: 440px;
+  padding: 20px;
+  opacity: 1;
+  transition: opacity 0.2s ease 0.1s, visibility 0s;
+}
+
+.tarjeta.gestion-panel-min .gestion-panel-contenido {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0s 0.15s;
+}
+
+.gestion-panel-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gestion-panel-cabecera h2 {
+  margin: 0;
+}
+
+/* (Josue) franja que se ve solo cuando el panel esta minimizado */
+.gestion-panel-franja {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0s 0.15s;
+}
+
+.tarjeta.gestion-panel-min .gestion-panel-franja {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease 0.2s, visibility 0s 0.2s;
+}
+
+.gestion-panel-franja .gestion-mini {
+  padding: 2px 12px;
+  font-size: 20px;
+}
+
+.gestion-panel-titulo {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+/* (Josue) minmax(0, 1fr) evita que un campo ensanche la columna */
+.gestion-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.gestion-form label {
+  padding-left: 4px;
+  font-weight: 600;
+}
+
+.gestion-form .campo {
+  box-sizing: border-box;
+}
+
+/* (Josue) los text area solo se agrandan hacia abajo, nunca hacia los lados */
+.gestion-form textarea {
+  resize: vertical;
+}
+
+.gestion-celda {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+
+.gestion-fila {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.gestion-fila-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.gestion-fila-linea {
+  grid-template-columns: 150px minmax(0, 1fr);
+}
+
+/* (Josue) editor de codigo: los numeros van pegados a la izquierda, fuera del texto */
+.gestion-editor {
+  display: flex;
+  max-height: 252px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: linear-gradient(to right, var(--panel) 0 50px, var(--contorno) 50px 52px, var(--fondo) 52px) local;
+  border: 3px solid var(--contorno);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--contorno);
+}
+
+.gestion-editor-error {
+  border-color: var(--error);
+  box-shadow: 0 4px 0 var(--error);
+}
+
+.gestion-editor:focus-within {
+  outline: 3px solid var(--primario);
+  outline-offset: 2px;
+}
+
+.gestion-numeros {
+  flex: none;
+  width: 52px;
+  box-sizing: border-box;
+  padding: 10px 10px 10px 0;
+  text-align: right;
+  user-select: none;
+  font-family: var(--fuente-codigo);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--texto-suave);
+}
+
+.gestion-codigo {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--fuente-codigo);
+  font-size: 15px;
+  line-height: 22px;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* (Josue) esta regla va despues de la general de textarea para que el codigo no se pueda agrandar a mano */
+.gestion-form .gestion-codigo {
+  resize: none;
+}
+
+/* (Josue) barras de desplazamiento fijas, que no cambian al seleccionarlas */
+.gestion-editor,
+.gestion-codigo,
+.gestion-form textarea {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primario) var(--panel);
+}
+
+/* (Josue) respaldo para navegadores que no entienden scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  .gestion-editor::-webkit-scrollbar,
+  .gestion-codigo::-webkit-scrollbar,
+  .gestion-form textarea::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .gestion-editor::-webkit-scrollbar-thumb,
+  .gestion-codigo::-webkit-scrollbar-thumb,
+  .gestion-form textarea::-webkit-scrollbar-thumb {
+    background: var(--primario);
+    border-radius: 6px;
+  }
+  .gestion-editor::-webkit-scrollbar-track,
+  .gestion-codigo::-webkit-scrollbar-track,
+  .gestion-form textarea::-webkit-scrollbar-track {
+    background: var(--panel);
+  }
+}
+
+.gestion-contador {
+  justify-self: end;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.gestion-contador-excedido {
+  color: var(--error);
+  font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+  /* (Josue) en pantallas angostas las tarjetas se apilan y no se minimizan */
+  .gestion-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tarjeta.gestion-panel,
+  .tarjeta.gestion-panel-min {
+    flex: 0 0 auto;
+    align-self: auto;
+  }
+
+  .gestion-panel-contenido {
+    min-width: 0;
+  }
+
+  .tarjeta.gestion-panel-min .gestion-panel-contenido {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .gestion-panel-franja,
+  .gestion-panel-minimizar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta.gestion-panel,
+  .gestion-panel-contenido,
+  .gestion-panel-franja {
+    transition: none;
+  }
+}
+
+.gestion-form .gestion-botones {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.gestion-form .gestion-botones .boton {
+  width: 100%;
+}
+
+/* (Josue) el error va justo debajo de su campo, con un poco de aire */
+.gestion-form .gestion-error {
+  margin-top: 8px;
+  margin-bottom: 5px;
+  max-width: 100%;
+}
+
+/* (Josue) error a la izquierda y contador a la derecha, en la misma fila */
+.gestion-pie {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gestion-pie .gestion-contador {
+  margin: 6px 0 0 auto;
+}
+
+.gestion-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 50px;
+}
+
+.gestion-encabezado h1 {
+  margin: 0;
+}
+
+/* (Josue) aviso arriba y al centro de la pantalla, sin mover el formulario */
+.gestion-aviso {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--acierto-oscuro);
+  border: 3px solid var(--contorno);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  transform: translateX(-50%);
+  animation: gestion-aviso-entrada 0.25s ease-out;
+}
+
+.gestion-aviso-cerrar {
+  padding: 0 4px;
+  font-family: var(--fuente);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--texto);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@keyframes gestion-aviso-entrada {
+  from { opacity: 0; transform: translate(-50%, -20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestion-aviso {
+    animation: none;
+  }
+}
+
+#botones-acciones-gestion {
+    display: flex;
+    gap: 10px;
+}
+
+/* Catálogo */
+.gestion-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gestion-filtros label {
+  padding-left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gestion-filtros .campo {
+  box-sizing: border-box;
+}
+
+.gestion-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.gestion-enlace {
+  padding: 0;
+  font-family: var(--fuente);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primario);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.gestion-vacio {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+/* (Josue) la tabla scrollea sola cuando hay muchos retos, con el encabezado fijo */
+.gestion-tabla-caja {
+  max-height: 560px;
+  overflow: auto;
+  border: 3px solid var(--contorno);
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primario) var(--panel);
+}
+
+.gestion-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.gestion-tabla th,
+.gestion-tabla td {
+  padding: 10px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gestion-tabla th {
+  position: sticky;
+  top: 0;
+  font-weight: 700;
+  background: var(--panel-claro);
+}
+
+.gestion-tabla td {
+  border-top: 2px solid var(--contorno);
+}
+
+.gestion-tabla tbody tr:hover {
+  background: var(--panel-claro);
+}
+
+.gestion-modo {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--borde);
+  border: 2px solid var(--contorno);
+  border-radius: 999px;
+}
+
+.gestion-modo-hardcore {
+  color: var(--texto);
+  background: var(--hardcore);
+}
+
+/* Paginación y botones chicos */
+.gestion-resumen {
+  flex-wrap: wrap;
+}
+
+.gestion-resumen-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gestion-tamanos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gestion-mini {
+  padding: 4px 12px;
+  font-family: var(--fuente);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--panel-claro);
+  border: 3px solid var(--contorno);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--contorno);
+  cursor: pointer;
+}
+
+.gestion-mini:hover:not(:disabled) {
+  background: var(--borde);
+}
+
+.gestion-mini:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--contorno);
+}
+
+.gestion-mini:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gestion-mini-activo {
+  background: var(--primario);
+}
+
+.gestion-mini-activo:hover:not(:disabled) {
+  background: var(--primario);
+}
+
+.gestion-paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.gestion-tabla tbody tr {
+  cursor: pointer;
+}
+
+/* (Josue) el reto recien creado se resalta y el color se va apagando */
+.gestion-fila-nueva {
+  animation: gestion-nueva 5s ease-out;
+}
+
+@keyframes gestion-nueva {
+  from { background: var(--primario-oscuro); }
+  to { background: transparent; }
+}
+
+/* Ventana de detalle */
+.gestion-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 8, 22, 0.7);
+  animation: gestion-fondo-entrada 0.2s ease-out;
+}
+
+.gestion-modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 3px solid var(--contorno);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  scrollbar-width: thin;
+  scrollbar-color: var(--primario) var(--panel);
+  animation: gestion-modal-entrada 0.25s ease-out;
+}
+
+.gestion-modal-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.gestion-modal-encabezado h2 {
+  margin: 0;
+}
+
+.gestion-modal-cerrar {
+  padding: 0 6px;
+  font-family: var(--fuente);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--texto);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.gestion-modal-cerrar:hover {
+  color: var(--error);
+}
+
+.gestion-modal h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.gestion-modal-texto {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.gestion-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px 16px;
+  margin: 0 0 16px;
+}
+
+.gestion-datos div {
+  min-width: 0;
+}
+
+.gestion-datos dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.gestion-datos dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+/* (Josue) visor del codigo con numeros de linea y la linea del error resaltada */
+.gestion-visor {
+  margin: 0 0 16px;
+  padding: 8px 0;
+  overflow-x: auto;
+  font-family: var(--fuente-codigo);
+  font-size: 15px;
+  line-height: 22px;
+  background: var(--fondo);
+  border: 3px solid var(--contorno);
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primario) var(--panel);
+}
+
+.gestion-visor-linea {
+  display: flex;
+  min-width: max-content;
+  min-height: 22px;
+}
+
+.gestion-visor-num {
+  flex: none;
+  width: 48px;
+  box-sizing: border-box;
+  padding-right: 12px;
+  text-align: right;
+  user-select: none;
+  color: var(--texto-suave);
+}
+
+.gestion-visor-linea code {
+  padding-right: 14px;
+  font: inherit;
+  white-space: pre;
+}
+
+.gestion-visor-linea-error {
+  background: var(--panel-claro);
+  box-shadow: inset 4px 0 0 var(--error);
+}
+
+@keyframes gestion-fondo-entrada {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gestion-modal-entrada {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gestion-fila-nueva,
+  .gestion-modal-fondo,
+  .gestion-modal {
+    animation: none;
+  }
+}
