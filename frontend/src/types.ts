@@ -37,6 +37,16 @@ export interface Partida {
   estrellas: number
 }
 
+// (Leiner) cada modo tiene su propio ranking
+export type Modo = 'normal' | 'hardcore'
+
+// (Leiner) como va el jugador en el hardcore de un nivel
+export interface HardcoreProgreso {
+  desbloqueado: boolean
+  superado: boolean
+  puntaje: number
+}
+
 export interface NivelProgreso {
   id: number
   materia: string
@@ -44,6 +54,8 @@ export interface NivelProgreso {
   estrellas: number
   puntaje: number
   desbloqueado: boolean
+  hardcore: HardcoreProgreso
+  jugable: boolean // (Leiner) si el nivel tiene al menos 5 retos en cada modo
 }
 
 export interface FilaRanking {
@@ -51,4 +63,6 @@ export interface FilaRanking {
   apodo: string
   codigo: string
   puntaje: number
+  tiempo: number // (Leiner) segundos usados, sirve para desempatar
+  logrado: string
 }
