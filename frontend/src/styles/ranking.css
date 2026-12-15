@@ -1,0 +1,198 @@
+.ranking {
+  max-width: 820px;
+}
+
+.ranking-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ranking-cabecera h1 {
+  margin: 0;
+  font-size: 40px;
+  -webkit-text-stroke: 3px var(--contorno);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--contorno);
+}
+
+/* (Leiner) selectores de modo y nivel como botones pegados */
+.ranking-filtros {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.ranking-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ranking-opcion {
+  padding: 8px 16px;
+  font-family: var(--fuente);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--texto-suave);
+  background: var(--panel);
+  border: 3px solid var(--contorno);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--contorno);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.ranking-opcion:hover {
+  color: var(--texto);
+}
+
+.ranking-opcion:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--contorno);
+}
+
+.ranking-opcion:focus-visible {
+  outline: 3px solid var(--estrella);
+  outline-offset: 3px;
+}
+
+.ranking-opcion[aria-pressed='true'] {
+  color: #fff;
+  background: var(--primario);
+}
+
+.ranking-opcion-hardcore[aria-pressed='true'] {
+  background: var(--hardcore);
+}
+
+.ranking-hardcore .ranking-grupo + .ranking-grupo .ranking-opcion[aria-pressed='true'] {
+  background: var(--hardcore);
+}
+
+.ranking-tabla-caja h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+}
+
+.ranking-etiqueta {
+  padding: 2px 12px;
+  font-size: 15px;
+  color: #fff;
+  background: var(--hardcore);
+  border: 3px solid var(--contorno);
+  border-radius: 10px;
+}
+
+.ranking-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 17px;
+}
+
+.ranking-tabla th {
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--texto-suave);
+  border-bottom: 3px solid var(--borde);
+}
+
+.ranking-tabla td {
+  padding: 10px;
+  border-bottom: 2px solid var(--panel-claro);
+}
+
+.ranking-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ranking-numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-tabla th.ranking-numero {
+  text-align: right;
+}
+
+.ranking-puntaje {
+  font-weight: 700;
+}
+
+.ranking-codigo {
+  display: block;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.ranking-posicion {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-weight: 700;
+  background: var(--panel-claro);
+  border: 3px solid var(--contorno);
+  border-radius: 50%;
+}
+
+/* (Leiner) el primer lugar resalta con el color de las estrellas */
+.ranking-posicion-1 {
+  color: var(--contorno);
+  background: var(--estrella);
+}
+
+.ranking-posicion-2,
+.ranking-posicion-3 {
+  color: #fff;
+  background: var(--primario-oscuro);
+}
+
+/* (Leiner) la fila del jugador que esta usando el juego */
+.ranking-yo td {
+  background: var(--panel-claro);
+}
+
+.ranking-yo td:first-child {
+  box-shadow: inset 4px 0 0 var(--primario);
+}
+
+.ranking-vacio {
+  margin: 20px 0;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.ranking-nota {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranking-opcion {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .ranking-cabecera h1 {
+    font-size: 30px;
+  }
+
+  .ranking-tabla {
+    font-size: 15px;
+  }
+
+  .ranking-tabla td,
+  .ranking-tabla th {
+    padding: 8px 6px;
+  }
+}
