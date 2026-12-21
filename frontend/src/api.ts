@@ -1,6 +1,7 @@
-// (Jared) aqui pasan todas las llamadas al backend, si cambia la direccion solo se toca el .env
-// Asi no tenemos que estar cambiando esto a cada rato
+// (Jared) aqui pasan todas las llamadas al backend, si cambia la direccion solo se toca el .env y no hay que cambiar esto a cada rato
 const URL_API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
+
+type Encabezados = Record<string, string>
 
 export class ErrorApi extends Error {
   estado: number
@@ -13,7 +14,7 @@ export class ErrorApi extends Error {
   }
 }
 
-export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   let respuesta: Response
 
   try {
@@ -38,4 +39,14 @@ export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promis
   }
 
   return datos as T
+}
+
+// (GET)
+export function consultarApi<T>(ruta: string, encabezados: Encabezados = {}) {
+  return pedir<T>(ruta, { headers: encabezados })
+}
+
+// (POST) Aqui mismo se pasan a JSON
+export function enviarApi<T>(ruta: string, datos: unknown, encabezados: Encabezados = {}) {
+  return pedir<T>(ruta, { method: 'POST', headers: encabezados, body: JSON.stringify(datos) })
 }
