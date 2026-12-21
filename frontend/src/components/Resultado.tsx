@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Boton from './Boton'
 import Corazones from './Corazones'
 import Estrellas from './Estrellas'
+import Reporte from './Reporte'
 import { nombreTipo } from '../logica/partida'
 import type { Jugada } from '../logica/partida'
 import type { Nivel } from '../types'
@@ -22,8 +23,6 @@ interface Props {
   onMapa: () => void
 }
 
-const MAX_REPORTE = 300
-
 function Flecha({ girar = false }: { girar?: boolean }) {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style={girar ? { transform: 'scaleX(-1)' } : undefined}>
@@ -39,8 +38,6 @@ function formatoTiempo(segundos: number) {
 export default function Resultado(props: Props) {
   const { nivel, siguiente, hardcore, historial, vidas } = props
   const [actual, setActual] = useState(0)
-  const [escribiendo, setEscribiendo] = useState(false)
-  const [texto, setTexto] = useState('')
   const [reportados, setReportados] = useState<number[]>([])
   const codigoRef = useRef<HTMLDivElement>(null)
 
@@ -60,19 +57,6 @@ export default function Resultado(props: Props) {
       caja.scrollTop = linea.offsetTop - caja.clientHeight / 2 + linea.clientHeight / 2
     }
   }, [actual])
-
-  function irA(indice: number) {
-    setActual(indice)
-    setEscribiendo(false)
-    setTexto('')
-  }
-
-  function enviarReporte() {
-    // (Jared) por ahora solo se marca como reportado, al conectar se manda al backend de reportes
-    setReportados([...reportados, reto.id])
-    setEscribiendo(false)
-    setTexto('')
-  }
 
   function claseLinea(numero: number) {
     if (numero === reto.linea_error) return 'mini-linea mini-correcta'
@@ -157,7 +141,7 @@ export default function Resultado(props: Props) {
             <button
               type="button"
               className="repaso-flecha"
-              onClick={() => irA(actual - 1)}
+              onClick={() => setActual(actual - 1)}
               disabled={actual === 0}
               aria-label="Reto anterior"
             >
@@ -170,7 +154,7 @@ export default function Resultado(props: Props) {
                     key={j.reto.id}
                     type="button"
                     className={`bolita ${j.correcta ? 'bolita-bien' : 'bolita-mal'} ${i === actual ? 'bolita-actual' : ''}`}
-                    onClick={() => irA(i)}
+                    onClick={() => setActual(i)}
                     aria-label={`Reto ${i + 1}, ${j.correcta ? 'acertaste' : 'fallaste'}`}
                   />
                 ))}
@@ -182,7 +166,7 @@ export default function Resultado(props: Props) {
             <button
               type="button"
               className="repaso-flecha"
-              onClick={() => irA(actual + 1)}
+              onClick={() => setActual(actual + 1)}
               disabled={actual === historial.length - 1}
               aria-label="Reto siguiente"
             >
@@ -205,52 +189,12 @@ export default function Resultado(props: Props) {
           {jugada.porTiempo && <p className="repaso-nota">No respondiste a tiempo</p>}
           <p className="repaso-explicacion">{reto.explicacion}</p>
 
-          <div className="reporte">
-            {reportados.includes(reto.id) ? (
-              <p className="reporte-hecho">
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                  <path
-                    d="M3 8.5l3.2 3L13 4.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Ya reportaste este reto
-              </p>
-            ) : escribiendo ? (
-              <>
-                <textarea
-                  className="campo reporte-texto"
-                  maxLength={MAX_REPORTE}
-                  rows={2}
-                  placeholder="¿Qué te pareció confuso?"
-                  value={texto}
-                  onChange={(e) => setTexto(e.target.value)}
-                />
-                <div className="reporte-acciones">
-                  <span className="reporte-contador">
-                    {texto.length}/{MAX_REPORTE}
-                  </span>
-                  <button type="button" className="reporte-enlace" onClick={() => setEscribiendo(false)}>
-                    Cancelar
-                  </button>
-                  <Boton variante="secundario" disabled={texto.trim() === ''} onClick={enviarReporte}>
-                    Enviar
-                  </Boton>
-                </div>
-              </>
-            ) : (
-              <p>
-                ¿Este reto es confuso?{' '}
-                <button type="button" className="reporte-enlace" onClick={() => setEscribiendo(true)}>
-                  Reportar reto
-                </button>
-              </p>
-            )}
-          </div>
+          <Reporte
+            key={reto.id}
+            retoId={reto.id}
+            reportado={reportados.includes(reto.id)}
+            onReportado={() => setReportados([...reportados, reto.id])}
+          />
         </section>
       </div>
     </div>
