@@ -305,6 +305,32 @@
   line-height: 1.45;
 }
 
+.resultado-codigo strong {
+  font-family: var(--fuente-codigo);
+  letter-spacing: 0.5px;
+}
+
+.resultado-guardado {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--texto-suave);
+}
+
+.resultado-guardado-error {
+  color: var(--error);
+}
+
+.resultado-enlace {
+  padding: 0;
+  font-family: var(--fuente);
+  font-size: 15px;
+  color: var(--primario);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 @media (max-width: 800px) {
   .resultado {
     grid-template-columns: 1fr;

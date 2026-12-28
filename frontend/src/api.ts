@@ -47,6 +47,8 @@ export function consultarApi<T>(ruta: string, encabezados: Encabezados = {}) {
 }
 
 // (POST) Aqui mismo se pasan a JSON
+// (Jared) keepalive hace que el envio termine aunque el jugador cierre la pagina justo despues
+// mas que todo para evitar que no se guarden bien los resultados de los jugadores
 export function enviarApi<T>(ruta: string, datos: unknown, encabezados: Encabezados = {}) {
-  return pedir<T>(ruta, { method: 'POST', headers: encabezados, body: JSON.stringify(datos) })
+  return pedir<T>(ruta, { method: 'POST', headers: encabezados, body: JSON.stringify(datos), keepalive: true })
 }

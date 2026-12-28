@@ -1,21 +1,29 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useEffectEvent, useReducer, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ErrorApi, consultarApi } from '../api'
+import { ErrorApi, consultarApi, enviarApi } from '../api'
 import Boton from '../components/Boton'
 import Corazones from '../components/Corazones'
 import Globito from '../components/Globito'
 import Resultado from '../components/Resultado'
+import type { EstadoGuardado } from '../components/Resultado'
 import Tarjeta from '../components/Tarjeta'
 import { niveles } from '../data/niveles'
-import { progresoPrueba } from '../data/progreso'
 import { crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
 import type { Ayuda } from '../logica/partida'
-import type { Nivel, Reto, TipoError } from '../types'
+import type { Jugador, Nivel, NivelProgreso, Reto, TipoError } from '../types'
 import '../styles/partida.css'
 
 interface RetosDelNivel {
   segundos: number
   retos: Reto[]
+}
+
+interface PartidaGuardada {
+  jugador: Jugador
+}
+
+interface RespuestaProgreso {
+  niveles: NivelProgreso[]
 }
 
 const textosAyuda: Record<Ayuda, string> = {
@@ -138,6 +146,20 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
     crearEstado(retos, segundos, hardcore, leerAyudasVistas()),
   )
   const [saliendo, setSaliendo] = useState(false)
+  const [guardado, setGuardado] = useState<EstadoGuardado>('guardando')
+  const [errorGuardado, setErrorGuardado] = useState('')
+  const [codigoNuevo, setCodigoNuevo] = useState<string | null>(null)
+  const [siguientePasadoEnNormal, setSiguientePasadoEnNormal] = useState<boolean | null>(null)
+  const siguiente = niveles.find((n) => n.id === nivel.id + 1)
+  const termino = estado.fase !== 'jugando' && (estado.vidas === 0 || estado.indice === estado.retos.length - 1)
+  const alTerminar = useEffectEvent(() => {
+    guardarPartida()
+  })
+
+  // (Jared) se guarda apenas responde el ultimo reto o pierde, asi no se pierde aunque cierre la pagina sin ver el resultado
+  useEffect(() => {
+    if (termino) alTerminar()
+  }, [termino])
 
   useEffect(() => {
     // (Jared) el tiempo tambien se pausa mientras pregunta si quiere salir
@@ -151,6 +173,52 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
   const respuesta = estado.respuesta
   const esUltimo = estado.vidas === 0 || estado.indice === estado.retos.length - 1
   const puedeEmergencia = !estado.emergenciaUsada && estado.racha >= 3 && estado.fase === 'jugando'
+
+  async function guardarPartida() {
+    const codigo = localStorage.getItem('codigo')
+    let jugador: Jugador
+
+    try {
+      // (Jared) si todavia no tiene codigo mando su apodo y el backend le crea uno
+      const respuesta = await enviarApi<PartidaGuardada>('/partidas', {
+        ...(codigo ? { codigo } : { apodo: localStorage.getItem('apodo') }),
+        nivel_id: nivel.id,
+        hardcore,
+        aciertos: estado.aciertos,
+        tiempo_total: estado.tiempoTotal,
+        puntaje: estado.puntaje,
+      })
+      jugador = respuesta.jugador
+    } catch (err) {
+      const e = err as ErrorApi
+      setErrorGuardado(e.estado === 0 || e.estado === 429 ? e.message : 'Intenta de nuevo en un momento')
+      setGuardado('error')
+      return
+    }
+
+    if (!codigo) {
+      localStorage.setItem('codigo', jugador.codigo)
+      localStorage.removeItem('apodo')
+      setCodigoNuevo(jugador.codigo)
+    }
+    setGuardado('guardado')
+
+    // (Jared) solo hace falta el progreso para el aviso del hardcore del siguiente nivel
+    if (hardcore && estado.vidas > 0 && siguiente) {
+      try {
+        const progreso = await consultarApi<RespuestaProgreso>(`/progreso/${encodeURIComponent(jugador.codigo)}`)
+        setSiguientePasadoEnNormal((progreso.niveles.find((n) => n.id === siguiente.id)?.estrellas ?? 0) > 0)
+      } catch {
+        setSiguientePasadoEnNormal(null)
+      }
+    }
+  }
+
+  function volverAGuardar() {
+    setGuardado('guardando')
+    setErrorGuardado('')
+    guardarPartida()
+  }
 
   function cerrarGlobito() {
     if (estado.globito) {
@@ -285,9 +353,12 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
       {estado.fase === 'terminado' && (
         <Resultado
           nivel={nivel}
-          siguiente={niveles.find((n) => n.id === nivel.id + 1)}
-          // (Jared) por ahora sale del progreso de prueba, al conectar viene de /api/progreso
-          siguientePasadoEnNormal={(progresoPrueba.find((p) => p.id === nivel.id + 1)?.estrellas ?? 0) > 0}
+          siguiente={siguiente}
+          siguientePasadoEnNormal={siguientePasadoEnNormal}
+          guardado={guardado}
+          errorGuardado={errorGuardado}
+          codigoNuevo={codigoNuevo}
+          onGuardar={volverAGuardar}
           hardcore={hardcore}
           historial={estado.historial}
           puntaje={estado.puntaje}

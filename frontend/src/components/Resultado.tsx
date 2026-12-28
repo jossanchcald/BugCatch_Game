@@ -8,10 +8,16 @@ import type { Jugada } from '../logica/partida'
 import type { Nivel } from '../types'
 import '../styles/resultado.css'
 
+export type EstadoGuardado = 'guardando' | 'guardado' | 'error'
+
 interface Props {
   nivel: Nivel
   siguiente: Nivel | undefined
-  siguientePasadoEnNormal: boolean
+  siguientePasadoEnNormal: boolean | null
+  guardado: EstadoGuardado
+  errorGuardado: string
+  codigoNuevo: string | null
+  onGuardar: () => void
   hardcore: boolean
   historial: Jugada[]
   puntaje: number
@@ -120,17 +126,38 @@ export default function Resultado(props: Props) {
                 </p>
               </div>
             )}
-            {!perdio && hardcore && siguiente && !props.siguientePasadoEnNormal && (
+            {!perdio && hardcore && siguiente && props.siguientePasadoEnNormal === false && (
               <div className="resultado-aviso">
                 <span className="resultado-circulo circulo-bloqueado">{siguiente.id}</span>
                 <p>Pasa el nivel {siguiente.id} en modo normal para desbloquear su hardcore</p>
               </div>
             )}
+            {props.codigoNuevo && (
+              <div className="resultado-aviso resultado-codigo">
+                <p>
+                  <span>Tu código para volver a jugar</span>
+                  <strong>{props.codigoNuevo}</strong>
+                </p>
+              </div>
+            )}
           </div>
 
+          {props.guardado === 'guardando' && <p className="resultado-guardado">Guardando tu partida...</p>}
+          {props.guardado === 'error' && (
+            <p className="resultado-guardado resultado-guardado-error">
+              No se pudo guardar tu partida. {props.errorGuardado}.{' '}
+              <button type="button" className="resultado-enlace" onClick={props.onGuardar}>
+                Intentar de nuevo
+              </button>
+            </p>
+          )}
+
+          {/* (Jared) espero a que se guarde para que el mapa ya salga con las estrellas nuevas */}
           <div className="resultado-botones">
-            <Boton onClick={props.onReintentar}>Reintentar</Boton>
-            <Boton variante="secundario" onClick={props.onMapa}>
+            <Boton onClick={props.onReintentar} disabled={props.guardado === 'guardando'}>
+              Reintentar
+            </Boton>
+            <Boton variante="secundario" onClick={props.onMapa} disabled={props.guardado === 'guardando'}>
               Volver al mapa
             </Boton>
           </div>
