@@ -294,3 +294,18 @@
     align-items: stretch;
   }
 }
+/* (Jared) mientras llegan los retos o si el backend no responde */
+.partida-carga {
+  justify-self: center;
+  width: min(480px, 100%);
+  text-align: center;
+  font-size: 18px;
+}
+
+.partida-carga-botones {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}

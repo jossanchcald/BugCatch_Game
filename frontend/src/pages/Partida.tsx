@@ -1,16 +1,22 @@
 import { useEffect, useReducer, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ErrorApi, consultarApi } from '../api'
 import Boton from '../components/Boton'
 import Corazones from '../components/Corazones'
 import Globito from '../components/Globito'
 import Resultado from '../components/Resultado'
+import Tarjeta from '../components/Tarjeta'
 import { niveles } from '../data/niveles'
 import { progresoPrueba } from '../data/progreso'
-import { retosPrueba } from '../data/retos'
-import { RETOS_POR_PARTIDA, crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
+import { crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
 import type { Ayuda } from '../logica/partida'
-import type { TipoError } from '../types'
+import type { Nivel, Reto, TipoError } from '../types'
 import '../styles/partida.css'
+
+interface RetosDelNivel {
+  segundos: number
+  retos: Reto[]
+}
 
 const textosAyuda: Record<Ayuda, string> = {
   linea: 'Toca la línea con el error y elige su tipo',
@@ -51,18 +57,86 @@ export default function Partida() {
   const [params] = useSearchParams()
   const hardcore = params.get('modo') === 'hardcore'
   const nivel = niveles.find((n) => n.id === Number(nivelId))
+  const [datos, setDatos] = useState<RetosDelNivel | null>(null)
+  const [error, setError] = useState<ErrorApi | null>(null)
+  const [intento, setIntento] = useState(0)
 
-  // (Jared) por ahora los retos salen de data/retos.ts, al conectar se piden a /api/niveles/{id}/retos
-  function nuevaPartida() {
-    return crearEstado(
-      retosPrueba.filter((r) => r.nivel_id === nivel?.id && r.hardcore === hardcore),
-      nivel?.segundos ?? 0,
-      hardcore,
-      leerAyudasVistas(),
+  // (Jared) cada partida pide 5 retos nuevos al backend, tambien cuando le dan a reintentar
+  useEffect(() => {
+    if (!nivel) return
+    let cancelado = false
+    consultarApi<RetosDelNivel>(`/niveles/${nivel.id}/retos?modo=${hardcore ? 'hardcore' : 'normal'}`)
+      .then((respuesta) => {
+        if (!cancelado) setDatos(respuesta)
+      })
+      .catch((e: ErrorApi) => {
+        if (!cancelado) setError(e)
+      })
+    return () => {
+      cancelado = true
+    }
+  }, [nivel, hardcore, intento])
+
+  function reintentar() {
+    setDatos(null)
+    setError(null)
+    setIntento(intento + 1)
+  }
+
+  if (!nivel) return <Navigate to="/mapa" replace />
+
+  if (error) {
+    return (
+      <div className="pagina partida">
+        <Tarjeta className="partida-carga">
+          <p>{error.message}</p>
+          <div className="partida-carga-botones">
+            {/* (Jared) si es 422 el nivel no tiene retos suficientes, reintentar no cambia nada */}
+            {error.estado !== 422 && <Boton onClick={reintentar}>Reintentar</Boton>}
+            <Boton variante="secundario" onClick={() => navigate('/mapa')}>
+              Volver al mapa
+            </Boton>
+          </div>
+        </Tarjeta>
+      </div>
     )
   }
 
-  const [estado, dispatch] = useReducer(partidaReducer, null, nuevaPartida)
+  if (!datos) {
+    return (
+      <div className="pagina partida">
+        <Tarjeta className="partida-carga">
+          <p>Cargando retos...</p>
+        </Tarjeta>
+      </div>
+    )
+  }
+
+  return (
+    <Juego
+      key={intento}
+      nivel={nivel}
+      hardcore={hardcore}
+      retos={datos.retos}
+      segundos={datos.segundos}
+      onReintentar={reintentar}
+    />
+  )
+}
+
+interface PropsJuego {
+  nivel: Nivel
+  hardcore: boolean
+  retos: Reto[]
+  segundos: number
+  onReintentar: () => void
+}
+
+function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
+  const navigate = useNavigate()
+  const [estado, dispatch] = useReducer(partidaReducer, null, () =>
+    crearEstado(retos, segundos, hardcore, leerAyudasVistas()),
+  )
   const [saliendo, setSaliendo] = useState(false)
 
   useEffect(() => {
@@ -72,13 +146,8 @@ export default function Partida() {
     return () => clearInterval(id)
   }, [estado.fase, estado.globito, saliendo])
 
-  // (Jared) si el nivel no existe o no tiene 5 retos en este modo no se puede jugar
-  if (!nivel || estado.retos.length < RETOS_POR_PARTIDA) {
-    return <Navigate to="/mapa" replace />
-  }
-
   const reto = estado.retos[estado.indice]
-  const lineas = reto.codigo.split('\n')
+  const lineas = reto.codigo.split(/\r?\n/)
   const respuesta = estado.respuesta
   const esUltimo = estado.vidas === 0 || estado.indice === estado.retos.length - 1
   const puedeEmergencia = !estado.emergenciaUsada && estado.racha >= 3 && estado.fase === 'jugando'
@@ -226,7 +295,7 @@ export default function Partida() {
           tiempoTotal={estado.tiempoTotal}
           vidas={estado.vidas}
           estrellas={estrellas(estado.vidas, estado.puntaje, hardcore)}
-          onReintentar={() => dispatch({ tipo: 'reiniciar', estado: nuevaPartida() })}
+          onReintentar={onReintentar}
           onMapa={() => navigate('/mapa')}
         />
       )}

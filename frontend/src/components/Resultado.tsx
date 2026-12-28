@@ -47,7 +47,7 @@ export default function Resultado(props: Props) {
   const mostrarMeta = !hardcore && !perdio && props.estrellas < 3
   const jugada = historial[actual]
   const reto = jugada.reto
-  const lineas = reto.codigo.split('\n')
+  const lineas = reto.codigo.split(/\r?\n/)
 
   // (Jared) al cambiar de reto el cuadro del codigo se mueve hasta la linea del error
   useEffect(() => {

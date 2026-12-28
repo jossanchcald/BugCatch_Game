@@ -46,9 +46,8 @@ type Accion =
   | { tipo: 'siguiente' }
   | { tipo: 'cerrarGlobito' }
   | { tipo: 'terminar' }
-  | { tipo: 'reiniciar'; estado: EstadoPartida }
 
-export const RETOS_POR_PARTIDA = 5
+const RETOS_POR_PARTIDA = 5
 
 export const nombreTipo: Record<TipoError, string> = {
   lexico: 'léxico',
@@ -72,8 +71,9 @@ export function multiplicador(racha: number) {
 }
 
 export function crearEstado(retos: Reto[], segundos: number, hardcore: boolean, vistas: Ayuda[]): EstadoPartida {
-  const elegidos = [...retos].sort(() => Math.random() - 0.5).slice(0, RETOS_POR_PARTIDA)
-  const tiempo = hardcore ? segundos - 10 : segundos
+  // (Jared) el backend ya manda los retos en desorden y los segundos con los 10 de menos si es hardcore
+  const elegidos = retos.slice(0, RETOS_POR_PARTIDA)
+  const tiempo = segundos
 
   return {
     retos: elegidos,
@@ -192,10 +192,6 @@ export function partidaReducer(estado: EstadoPartida, accion: Accion): EstadoPar
     case 'terminar': {
       if (estado.fase !== 'respondido') return estado
       return { ...estado, fase: 'terminado' }
-    }
-
-    case 'reiniciar': {
-      return accion.estado
     }
   }
 }
