@@ -305,11 +305,6 @@
   line-height: 1.45;
 }
 
-.resultado-codigo strong {
-  font-family: var(--fuente-codigo);
-  letter-spacing: 0.5px;
-}
-
 .resultado-guardado {
   margin: 0 0 10px;
   font-size: 15px;

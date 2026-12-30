@@ -10,16 +10,12 @@ import Tarjeta from '../components/Tarjeta'
 import { niveles } from '../data/niveles'
 import { crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
 import type { Ayuda } from '../logica/partida'
-import type { Jugador, Nivel, NivelProgreso, Reto, TipoError } from '../types'
+import type { Nivel, NivelProgreso, Reto, TipoError } from '../types'
 import '../styles/partida.css'
 
 interface RetosDelNivel {
   segundos: number
   retos: Reto[]
-}
-
-interface PartidaGuardada {
-  jugador: Jugador
 }
 
 interface RespuestaProgreso {
@@ -65,13 +61,14 @@ export default function Partida() {
   const [params] = useSearchParams()
   const hardcore = params.get('modo') === 'hardcore'
   const nivel = niveles.find((n) => n.id === Number(nivelId))
+  const codigo = localStorage.getItem('codigo')
   const [datos, setDatos] = useState<RetosDelNivel | null>(null)
   const [error, setError] = useState<ErrorApi | null>(null)
   const [intento, setIntento] = useState(0)
 
   // (Jared) cada partida pide 5 retos nuevos al backend, tambien cuando le dan a reintentar
   useEffect(() => {
-    if (!nivel) return
+    if (!nivel || !codigo) return
     let cancelado = false
     consultarApi<RetosDelNivel>(`/niveles/${nivel.id}/retos?modo=${hardcore ? 'hardcore' : 'normal'}`)
       .then((respuesta) => {
@@ -83,7 +80,7 @@ export default function Partida() {
     return () => {
       cancelado = true
     }
-  }, [nivel, hardcore, intento])
+  }, [nivel, codigo, hardcore, intento])
 
   function reintentar() {
     setDatos(null)
@@ -91,6 +88,7 @@ export default function Partida() {
     setIntento(intento + 1)
   }
 
+  if (!codigo) return <Navigate to="/" replace />
   if (!nivel) return <Navigate to="/mapa" replace />
 
   if (error) {
@@ -123,6 +121,7 @@ export default function Partida() {
   return (
     <Juego
       key={intento}
+      codigo={codigo}
       nivel={nivel}
       hardcore={hardcore}
       retos={datos.retos}
@@ -133,6 +132,7 @@ export default function Partida() {
 }
 
 interface PropsJuego {
+  codigo: string
   nivel: Nivel
   hardcore: boolean
   retos: Reto[]
@@ -140,7 +140,7 @@ interface PropsJuego {
   onReintentar: () => void
 }
 
-function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
+function Juego({ codigo, nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
   const navigate = useNavigate()
   const [estado, dispatch] = useReducer(partidaReducer, null, () =>
     crearEstado(retos, segundos, hardcore, leerAyudasVistas()),
@@ -148,7 +148,6 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
   const [saliendo, setSaliendo] = useState(false)
   const [guardado, setGuardado] = useState<EstadoGuardado>('guardando')
   const [errorGuardado, setErrorGuardado] = useState('')
-  const [codigoNuevo, setCodigoNuevo] = useState<string | null>(null)
   const [siguientePasadoEnNormal, setSiguientePasadoEnNormal] = useState<boolean | null>(null)
   const siguiente = niveles.find((n) => n.id === nivel.id + 1)
   const termino = estado.fase !== 'jugando' && (estado.vidas === 0 || estado.indice === estado.retos.length - 1)
@@ -175,20 +174,15 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
   const puedeEmergencia = !estado.emergenciaUsada && estado.racha >= 3 && estado.fase === 'jugando'
 
   async function guardarPartida() {
-    const codigo = localStorage.getItem('codigo')
-    let jugador: Jugador
-
     try {
-      // (Jared) si todavia no tiene codigo mando su apodo y el backend le crea uno
-      const respuesta = await enviarApi<PartidaGuardada>('/partidas', {
-        ...(codigo ? { codigo } : { apodo: localStorage.getItem('apodo') }),
+      await enviarApi('/partidas', {
+        codigo,
         nivel_id: nivel.id,
         hardcore,
         aciertos: estado.aciertos,
         tiempo_total: estado.tiempoTotal,
         puntaje: estado.puntaje,
       })
-      jugador = respuesta.jugador
     } catch (err) {
       const e = err as ErrorApi
       setErrorGuardado(e.estado === 0 || e.estado === 429 ? e.message : 'Intenta de nuevo en un momento')
@@ -196,17 +190,12 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
       return
     }
 
-    if (!codigo) {
-      localStorage.setItem('codigo', jugador.codigo)
-      localStorage.removeItem('apodo')
-      setCodigoNuevo(jugador.codigo)
-    }
     setGuardado('guardado')
 
     // (Jared) solo hace falta el progreso para el aviso del hardcore del siguiente nivel
     if (hardcore && estado.vidas > 0 && siguiente) {
       try {
-        const progreso = await consultarApi<RespuestaProgreso>(`/progreso/${encodeURIComponent(jugador.codigo)}`)
+        const progreso = await consultarApi<RespuestaProgreso>(`/progreso/${encodeURIComponent(codigo)}`)
         setSiguientePasadoEnNormal((progreso.niveles.find((n) => n.id === siguiente.id)?.estrellas ?? 0) > 0)
       } catch {
         setSiguientePasadoEnNormal(null)
@@ -357,7 +346,6 @@ function Juego({ nivel, hardcore, retos, segundos, onReintentar }: PropsJuego) {
           siguientePasadoEnNormal={siguientePasadoEnNormal}
           guardado={guardado}
           errorGuardado={errorGuardado}
-          codigoNuevo={codigoNuevo}
           onGuardar={volverAGuardar}
           hardcore={hardcore}
           historial={estado.historial}

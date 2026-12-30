@@ -141,3 +141,9 @@
     grid-template-columns: 1fr;
   }
 }
+.inicio-confirmar-botones {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

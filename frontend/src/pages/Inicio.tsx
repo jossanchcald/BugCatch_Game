@@ -1,20 +1,39 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ErrorApi, consultarApi, enviarApi } from '../api'
 import Boton from '../components/Boton'
 import logo from '../assets/logo.svg'
+import type { Jugador } from '../types'
 import '../styles/inicio.css'
 
-const formatoCodigo = /^[^#\s]{1,30}#\d{4}$/ //Regex para estandar de usuarios
+// (Jared) mismas reglas que el backend: sin espacios ni / para que el codigo se pueda volver a escribir
+const formatoApodo = /^[\p{L}\p{N}_.-]{1,30}$/u
+const formatoCodigo = /^[\p{L}\p{N}_.-]{1,30}#\d{4}$/u
+
+function mensajeDeError(e: ErrorApi) {
+  if (e.estado === 404) return 'No encontramos ese código, revisa que esté bien escrito'
+  if (e.estado === 422) return Object.values(e.errores)[0]?.[0] ?? e.message
+  return e.message
+}
 
 export default function Inicio() {
   const navigate = useNavigate()
-  const [guardado, setGuardado] = useState(() => localStorage.getItem('codigo') ?? localStorage.getItem('apodo'))
+  const [guardado, setGuardado] = useState(() => localStorage.getItem('codigo'))
   const [texto, setTexto] = useState('')
   const [error, setError] = useState('')
+  const [entrando, setEntrando] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
 
-  function jugar(e: SubmitEvent<HTMLFormElement>) {
+  function entrar(codigo: string) {
+    localStorage.setItem('codigo', codigo)
+    localStorage.removeItem('apodo')
+    navigate('/mapa')
+  }
+
+  async function jugar(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (entrando) return
     const valor = texto.trim()
 
     if (valor === '') {
@@ -23,29 +42,60 @@ export default function Inicio() {
     }
 
     // (Jared) si trae # es el codigo de alguien que ya jugo, si no es un usuario nuevo
-    if (valor.includes('#')) {
-      if (!formatoCodigo.test(valor)) {
-        setError('El código debe verse así: apodo#1234')
-        return
-      }
-      localStorage.setItem('codigo', valor)
-      localStorage.removeItem('apodo')
-    } else {
-      if (valor.length > 30) {
-        setError('El usuario puede tener máximo 30 caracteres')
-        return
-      }
-      localStorage.setItem('apodo', valor)
-      localStorage.removeItem('codigo')
+    const esCodigo = valor.includes('#')
+    if (esCodigo && !formatoCodigo.test(valor)) {
+      setError('El código debe verse así: apodo#1234')
+      return
+    }
+    if (!esCodigo && valor.length > 30) {
+      setError('El usuario puede tener máximo 30 caracteres')
+      return
+    }
+    if (!esCodigo && !formatoApodo.test(valor)) {
+      setError('Usa solo letras, números, guion bajo, punto o guion')
+      return
     }
 
-    navigate('/mapa')
+    setEntrando(true)
+    try {
+      if (esCodigo) {
+        // (Jared) antes de dejarlo entrar reviso que ese codigo exista
+        await consultarApi(`/progreso/${encodeURIComponent(valor)}`)
+        entrar(valor)
+      } else {
+        const jugador = await enviarApi<Jugador>('/jugadores', { apodo: valor })
+        entrar(jugador.codigo)
+      }
+    } catch (err) {
+      setError(mensajeDeError(err as ErrorApi))
+      setEntrando(false)
+    }
+  }
+
+  async function continuar() {
+    if (!guardado || entrando) return
+    setEntrando(true)
+    try {
+      await consultarApi(`/progreso/${encodeURIComponent(guardado)}`)
+      entrar(guardado)
+    } catch (err) {
+      const e = err as ErrorApi
+      setEntrando(false)
+      // (Jared) si ya no existe, por ejemplo despues de reiniciar la base, que vuelva a poner su usuario
+      if (e.estado === 404) {
+        cambiarJugador()
+        setError('Tu código ya no existe, escribe tu usuario otra vez')
+        return
+      }
+      setError(e.message)
+    }
   }
 
   function cambiarJugador() {
     localStorage.removeItem('codigo')
     localStorage.removeItem('apodo')
     setGuardado(null)
+    setConfirmando(false)
   }
 
   return (
@@ -59,8 +109,13 @@ export default function Inicio() {
         {guardado ? (
           <div className="inicio-form">
             <p className="inicio-saludo">Hola de nuevo, <strong>{guardado}</strong></p>
-            <Boton className="inicio-jugar" onClick={() => navigate('/mapa')}>Continuar</Boton>
-            <button type="button" className="inicio-enlace" onClick={cambiarJugador}>No soy yo</button>
+            {error && <span className="inicio-error" role="alert">{error}</span>}
+            <Boton className="inicio-jugar" onClick={continuar} disabled={entrando}>
+              {entrando ? 'Entrando...' : 'Continuar'}
+            </Boton>
+            <button type="button" className="inicio-enlace" onClick={() => setConfirmando(true)} disabled={entrando}>
+              No soy yo
+            </button>
           </div>
         ) : (
           <form className="inicio-form" onSubmit={jugar}>
@@ -78,8 +133,26 @@ export default function Inicio() {
             />
             {error && <span className="inicio-error" role="alert">{error}</span>}
             <span className="inicio-ayuda">¿Ya has jugado? Escribe tu código, ej. jared_dev#0427</span>
-            <Boton type="submit" className="inicio-jugar">Jugar</Boton>
+            <Boton type="submit" className="inicio-jugar" disabled={entrando}>
+              {entrando ? 'Entrando...' : 'Jugar'}
+            </Boton>
           </form>
+        )}
+
+        {confirmando && (
+          <div className="globito-fondo">
+            <div className="globito" role="dialog" aria-modal="true">
+              <div>
+                ¿Seguro? Para volver a entrar como <strong>{guardado}</strong> vas a necesitar este código
+              </div>
+              <div className="inicio-confirmar-botones">
+                <Boton onClick={() => setConfirmando(false)}>Soy yo</Boton>
+                <Boton variante="peligro" onClick={cambiarJugador}>
+                  Cambiar
+                </Boton>
+              </div>
+            </div>
+          </div>
         )}
 
         <div className="inicio-extras">

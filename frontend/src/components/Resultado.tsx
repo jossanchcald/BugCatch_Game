@@ -16,7 +16,6 @@ interface Props {
   siguientePasadoEnNormal: boolean | null
   guardado: EstadoGuardado
   errorGuardado: string
-  codigoNuevo: string | null
   onGuardar: () => void
   hardcore: boolean
   historial: Jugada[]
@@ -130,14 +129,6 @@ export default function Resultado(props: Props) {
               <div className="resultado-aviso">
                 <span className="resultado-circulo circulo-bloqueado">{siguiente.id}</span>
                 <p>Pasa el nivel {siguiente.id} en modo normal para desbloquear su hardcore</p>
-              </div>
-            )}
-            {props.codigoNuevo && (
-              <div className="resultado-aviso resultado-codigo">
-                <p>
-                  <span>Tu código para volver a jugar</span>
-                  <strong>{props.codigoNuevo}</strong>
-                </p>
               </div>
             )}
           </div>
