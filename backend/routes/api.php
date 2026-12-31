@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\JugadorController;
 use App\Http\Controllers\PartidaController;
 use App\Http\Controllers\ProgresoController;
 use App\Http\Controllers\ReporteController;
@@ -12,6 +13,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 #Aqui van las Route::METHOD :D
+Route::post('/jugadores', [JugadorController::class, 'crear'])->middleware('throttle:10,1');
 Route::get('/niveles/{id}/retos', [PartidaController::class, 'retosDelNivel']);
 Route::post('/partidas', [PartidaController::class, 'guardar'])->middleware('throttle:10,1');
 Route::post('/reportes', [ReporteController::class, 'guardar'])->middleware('throttle:10,1');

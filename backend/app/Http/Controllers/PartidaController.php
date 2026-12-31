@@ -45,7 +45,7 @@ class PartidaController extends Controller
     {
         $datos = $request->validate([
             'codigo' => 'nullable|string|exists:jugadores,codigo',
-            'apodo' => 'required_without:codigo|string|max:30',
+            'apodo' => ['required_without:codigo', 'string', 'max:30', 'regex:' . Jugador::FORMATO_APODO],
             'nivel_id' => 'required|integer|exists:niveles,id',
             'hardcore' => 'sometimes|boolean',
             'aciertos' => 'required|integer|min:0|max:5',
@@ -70,15 +70,8 @@ class PartidaController extends Controller
         if (isset($datos['codigo'])) {
             $jugador = Jugador::where('codigo', $datos['codigo'])->first();
         } else {
-            // (Jared) repito hasta encontrar un codigo libre, asi dos con el mismo apodo no chocan
-            do {
-                $codigo = $datos['apodo'] . '#' . sprintf('%04d', rand(0, 9999));
-            } while (Jugador::where('codigo', $codigo)->exists());
-
-            $jugador = Jugador::create([
-                'apodo' => $datos['apodo'],
-                'codigo' => $codigo,
-            ]);
+            // (Jared) el juego ya crea el codigo en el inicio, esto queda por si alguien manda solo el apodo
+            $jugador = Jugador::crearConApodo($datos['apodo']);
         }
 
         $partida = Partida::create([

@@ -10,4 +10,20 @@ class Jugador extends Model
     protected $table = 'jugadores';
 
     protected $fillable = ['apodo', 'codigo'];
+
+    // (Jared) sin espacios ni / para que el codigo se pueda escribir en el inicio y vaya bien en la url de progreso
+    public const FORMATO_APODO = '/^[\p{L}\p{N}_.\-]+$/u';
+
+    public static function crearConApodo(string $apodo): self
+    {
+        // (Jared) repito hasta encontrar un codigo libre, asi dos con el mismo apodo no chocan
+        do {
+            $codigo = $apodo . '#' . sprintf('%04d', rand(0, 9999));
+        } while (self::where('codigo', $codigo)->exists());
+
+        return self::create([
+            'apodo' => $apodo,
+            'codigo' => $codigo,
+        ]);
+    }
 }
