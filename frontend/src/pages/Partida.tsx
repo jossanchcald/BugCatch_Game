@@ -6,6 +6,7 @@ import Corazones from '../components/Corazones'
 import Globito from '../components/Globito'
 import Resultado from '../components/Resultado'
 import type { EstadoGuardado } from '../components/Resultado'
+import CargandoSiTarda from '../components/CargandoSiTarda'
 import Tarjeta from '../components/Tarjeta'
 import { niveles } from '../data/niveles'
 import { crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
@@ -111,9 +112,11 @@ export default function Partida() {
   if (!datos) {
     return (
       <div className="pagina partida">
-        <Tarjeta className="partida-carga">
-          <p>Cargando retos...</p>
-        </Tarjeta>
+        <CargandoSiTarda>
+          <Tarjeta className="partida-carga">
+            <p>Cargando retos...</p>
+          </Tarjeta>
+        </CargandoSiTarda>
       </div>
     )
   }

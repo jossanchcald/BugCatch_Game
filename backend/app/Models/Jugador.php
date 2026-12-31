@@ -12,7 +12,7 @@ class Jugador extends Model
     protected $fillable = ['apodo', 'codigo'];
 
     // (Jared) sin espacios ni / para que el codigo se pueda escribir en el inicio y vaya bien en la url de progreso
-    public const FORMATO_APODO = '/^[\p{L}\p{N}_.\-]+$/u';
+    public const FORMATO_APODO = '/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ_.\-]+$/u';
 
     public static function crearConApodo(string $apodo): self
     {

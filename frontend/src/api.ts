@@ -1,6 +1,9 @@
 // (Jared) aqui pasan todas las llamadas al backend, si cambia la direccion solo se toca el .env y no hay que cambiar esto a cada rato
 const URL_API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
 
+// (Jared) si en 15 segundos no responde corto la peticion, asi la pantalla no se queda cargando para siempre
+const TIEMPO_MAXIMO = 15000
+
 type Encabezados = Record<string, string>
 
 export class ErrorApi extends Error {
@@ -14,19 +17,28 @@ export class ErrorApi extends Error {
   }
 }
 
+function errorSinRespuesta(limite: AbortSignal) {
+  return limite.aborted
+    ? new ErrorApi(0, 'El servidor tardó demasiado en responder')
+    : new ErrorApi(0, 'No se pudo conectar con el servidor')
+}
+
 async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+  const limite = AbortSignal.timeout(TIEMPO_MAXIMO)
   let respuesta: Response
 
   try {
     respuesta = await fetch(URL_API + ruta, {
       ...opciones,
+      signal: limite,
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...opciones.headers },
     })
   } catch {
-    throw new ErrorApi(0, 'No se pudo conectar con el servidor')
+    throw errorSinRespuesta(limite)
   }
 
   const datos = await respuesta.json().catch(() => null)
+  if (limite.aborted) throw errorSinRespuesta(limite)
 
   // (Jared) esto sale cuando se pasan de 10 envios por minuto, Laravel lo manda en ingles asi que lo pongo yo
   if (respuesta.status === 429) {

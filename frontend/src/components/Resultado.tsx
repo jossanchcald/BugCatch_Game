@@ -3,6 +3,7 @@ import Boton from './Boton'
 import Corazones from './Corazones'
 import Estrellas from './Estrellas'
 import Reporte from './Reporte'
+import CargandoSiTarda from './CargandoSiTarda'
 import { nombreTipo } from '../logica/partida'
 import type { Jugada } from '../logica/partida'
 import type { Nivel } from '../types'
@@ -133,7 +134,11 @@ export default function Resultado(props: Props) {
             )}
           </div>
 
-          {props.guardado === 'guardando' && <p className="resultado-guardado">Guardando tu partida...</p>}
+          {props.guardado === 'guardando' && (
+            <CargandoSiTarda>
+              <p className="resultado-guardado">Guardando tu partida...</p>
+            </CargandoSiTarda>
+          )}
           {props.guardado === 'error' && (
             <p className="resultado-guardado resultado-guardado-error">
               No se pudo guardar tu partida. {props.errorGuardado}.{' '}

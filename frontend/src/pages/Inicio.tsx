@@ -3,13 +3,14 @@ import type { SubmitEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ErrorApi, consultarApi, enviarApi } from '../api'
 import Boton from '../components/Boton'
+import CargandoSiTarda from '../components/CargandoSiTarda'
 import logo from '../assets/logo.svg'
 import type { Jugador } from '../types'
 import '../styles/inicio.css'
 
 // (Jared) mismas reglas que el backend: sin espacios ni / para que el codigo se pueda volver a escribir
-const formatoApodo = /^[\p{L}\p{N}_.-]{1,30}$/u
-const formatoCodigo = /^[\p{L}\p{N}_.-]{1,30}#\d{4}$/u
+const formatoApodo = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ_.-]{1,30}$/
+const formatoCodigo = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ_.-]{1,30}#\d{4}$/
 
 function mensajeDeError(e: ErrorApi) {
   if (e.estado === 404) return 'No encontramos ese código, revisa que esté bien escrito'
@@ -111,7 +112,7 @@ export default function Inicio() {
             <p className="inicio-saludo">Hola de nuevo, <strong>{guardado}</strong></p>
             {error && <span className="inicio-error" role="alert">{error}</span>}
             <Boton className="inicio-jugar" onClick={continuar} disabled={entrando}>
-              {entrando ? 'Entrando...' : 'Continuar'}
+              {entrando ? <CargandoSiTarda antes="Continuar">Entrando...</CargandoSiTarda> : 'Continuar'}
             </Boton>
             <button type="button" className="inicio-enlace" onClick={() => setConfirmando(true)} disabled={entrando}>
               No soy yo
@@ -134,7 +135,7 @@ export default function Inicio() {
             {error && <span className="inicio-error" role="alert">{error}</span>}
             <span className="inicio-ayuda">¿Ya has jugado? Escribe tu código, ej. jared_dev#0427</span>
             <Boton type="submit" className="inicio-jugar" disabled={entrando}>
-              {entrando ? 'Entrando...' : 'Jugar'}
+              {entrando ? <CargandoSiTarda antes="Jugar">Entrando...</CargandoSiTarda> : 'Jugar'}
             </Boton>
           </form>
         )}
