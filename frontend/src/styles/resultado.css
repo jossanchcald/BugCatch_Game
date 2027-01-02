@@ -57,7 +57,7 @@
   padding: 10px 22px;
   font-size: 22px;
   font-weight: 700;
-  color: #fff;
+  color: var(--blanco);
   background: var(--hardcore);
   border: 3px solid var(--contorno);
   border-radius: 14px;
@@ -137,7 +137,7 @@
   height: 46px;
   font-size: 22px;
   font-weight: 700;
-  color: #fff;
+  color: var(--blanco);
   background: var(--primario);
   border: 3px solid var(--contorno);
   border-radius: 50%;
@@ -149,8 +149,8 @@
 }
 
 .circulo-bloqueado {
-  background: #4a516e;
-  color: #a7adc4;
+  background: var(--bloqueado);
+  color: var(--texto-bloqueado);
 }
 
 .resultado-botones {
@@ -184,8 +184,8 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  color: #fff;
-  background: #4a58b8;
+  color: var(--blanco);
+  background: var(--secundario);
   border: 3px solid var(--contorno);
   border-radius: 12px;
   box-shadow: 0 4px 0 var(--contorno);
@@ -193,7 +193,7 @@
 }
 
 .repaso-flecha:disabled {
-  background: #4a516e;
+  background: var(--bloqueado);
   color: #7d849e;
   cursor: not-allowed;
 }
@@ -234,7 +234,7 @@
 }
 
 .bolita-actual {
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px var(--blanco);
   transform: scale(1.15);
 }
 
@@ -252,8 +252,8 @@
   overflow: auto;
   padding: 8px 0;
   scrollbar-width: thin;
-  scrollbar-color: #2e3a78 transparent;
-  background: #070b1f;
+  scrollbar-color: var(--borde) transparent;
+  background: var(--fondo-codigo);
   border: 3px solid var(--contorno);
   border-radius: 12px;
 }
@@ -275,7 +275,7 @@
   flex-shrink: 0;
   padding-right: 12px;
   font-family: var(--fuente-codigo);
-  color: #4f5a8f;
+  color: var(--numero-linea);
   text-align: right;
 }
 

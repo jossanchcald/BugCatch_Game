@@ -53,14 +53,13 @@ async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   return datos as T
 }
 
-// (GET)
+// (Jared) para traer datos del backend (GET)
 export function consultarApi<T>(ruta: string, encabezados: Encabezados = {}) {
   return pedir<T>(ruta, { headers: encabezados })
 }
 
-// (POST) Aqui mismo se pasan a JSON
-// (Jared) keepalive hace que el envio termine aunque el jugador cierre la pagina justo despues
-// mas que todo para evitar que no se guarden bien los resultados de los jugadores
+// (Jared) para mandar datos al backend (POST), aqui mismo se pasan a JSON
+// (Jared) keepalive hace que el envio termine aunque el jugador cierre la pagina, asi no se pierden sus resultados
 export function enviarApi<T>(ruta: string, datos: unknown, encabezados: Encabezados = {}) {
   return pedir<T>(ruta, { method: 'POST', headers: encabezados, body: JSON.stringify(datos), keepalive: true })
 }

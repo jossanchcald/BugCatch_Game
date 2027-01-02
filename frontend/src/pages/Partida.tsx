@@ -9,7 +9,17 @@ import type { EstadoGuardado } from '../components/Resultado'
 import CargandoSiTarda from '../components/CargandoSiTarda'
 import Tarjeta from '../components/Tarjeta'
 import { niveles } from '../data/niveles'
-import { crearEstado, estrellas, multiplicador, nombreTipo, partidaReducer } from '../logica/partida'
+import {
+  RACHA_EMERGENCIA,
+  SEGUNDOS_EMERGENCIA,
+  crearEstado,
+  estrellas,
+  formatoTiempo,
+  multiplicador,
+  nombreTipo,
+  partidaReducer,
+  vidasIniciales,
+} from '../logica/partida'
 import type { Ayuda } from '../logica/partida'
 import type { Nivel, NivelProgreso, Reto, TipoError } from '../types'
 import '../styles/partida.css'
@@ -23,10 +33,13 @@ interface RespuestaProgreso {
   niveles: NivelProgreso[]
 }
 
+// (Jared) con estos segundos o menos el tiempo se pone en rojo
+const SEGUNDOS_URGENTE = 10
+
 const textosAyuda: Record<Ayuda, string> = {
   linea: 'Toca la línea con el error y elige su tipo',
-  corazones: 'Si pierdes los 3 corazones, pierdes el nivel',
-  emergencia: '¡Se activó el botón de Emergencia! Te dice el tipo de error y te da 10 segundos, pero se te quita la racha',
+  corazones: `Si pierdes los ${vidasIniciales(false)} corazones, pierdes el nivel`,
+  emergencia: `¡Se activó el botón de Emergencia! Te dice el tipo de error y te da ${SEGUNDOS_EMERGENCIA} segundos, pero se te quita la racha`,
 }
 
 const extension: Record<string, string> = {
@@ -49,11 +62,6 @@ function leerAyudasVistas(): Ayuda[] {
   } catch {
     return []
   }
-}
-
-function formatoTiempo(segundos: number) {
-  const s = Math.max(segundos, 0)
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
 export default function Partida() {
@@ -153,7 +161,8 @@ function Juego({ codigo, nivel, hardcore, retos, segundos, onReintentar }: Props
   const [errorGuardado, setErrorGuardado] = useState('')
   const [siguientePasadoEnNormal, setSiguientePasadoEnNormal] = useState<boolean | null>(null)
   const siguiente = niveles.find((n) => n.id === nivel.id + 1)
-  const termino = estado.fase !== 'jugando' && (estado.vidas === 0 || estado.indice === estado.retos.length - 1)
+  const esUltimo = estado.vidas === 0 || estado.indice === estado.retos.length - 1
+  const termino = estado.fase !== 'jugando' && esUltimo
   const alTerminar = useEffectEvent(() => {
     guardarPartida()
   })
@@ -173,8 +182,7 @@ function Juego({ codigo, nivel, hardcore, retos, segundos, onReintentar }: Props
   const reto = estado.retos[estado.indice]
   const lineas = reto.codigo.split(/\r?\n/)
   const respuesta = estado.respuesta
-  const esUltimo = estado.vidas === 0 || estado.indice === estado.retos.length - 1
-  const puedeEmergencia = !estado.emergenciaUsada && estado.racha >= 3 && estado.fase === 'jugando'
+  const puedeEmergencia = !estado.emergenciaUsada && estado.racha >= RACHA_EMERGENCIA && estado.fase === 'jugando'
 
   async function guardarPartida() {
     try {
@@ -247,12 +255,12 @@ function Juego({ codigo, nivel, hardcore, retos, segundos, onReintentar }: Props
 
         <div className="partida-datos">
           <div className="dato">
-            <Corazones vidas={estado.vidas} total={hardcore ? 1 : 3} />
+            <Corazones vidas={estado.vidas} total={vidasIniciales(hardcore)} />
           </div>
-          <div className={estado.racha >= 2 ? 'dato dato-racha' : 'dato'}>Racha ×{multiplicador(estado.racha)}</div>
+          <div className={multiplicador(estado.racha) > 1 ? 'dato dato-racha' : 'dato'}>Racha ×{multiplicador(estado.racha)}</div>
           <div className="dato">Reto {estado.indice + 1} de {estado.retos.length}</div>
           <div className="dato">{estado.puntaje} pts</div>
-          <div className={estado.tiempo <= 10 ? 'dato dato-tiempo dato-urgente' : 'dato dato-tiempo'}>
+          <div className={estado.tiempo <= SEGUNDOS_URGENTE ? 'dato dato-tiempo dato-urgente' : 'dato dato-tiempo'}>
             {formatoTiempo(estado.tiempo)}
           </div>
         </div>

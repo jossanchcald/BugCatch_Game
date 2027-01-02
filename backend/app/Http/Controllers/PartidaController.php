@@ -11,6 +11,16 @@ use Illuminate\Validation\ValidationException;
 
 class PartidaController extends Controller
 {
+    // (Jared) las reglas del juego en un solo lugar, el frontend usa los mismos valores
+    private const RETOS_POR_PARTIDA = 5;
+    private const SEGUNDOS_MENOS_HARDCORE = 10;
+    private const SEGUNDOS_EMERGENCIA = 10;
+    private const ACIERTOS_PARA_PASAR = 3;
+    private const PUNTAJE_DOS_ESTRELLAS = 500;
+    private const PUNTAJE_TRES_ESTRELLAS = 750;
+    // (Jared) 100 + 150 + 200 + 200 + 200: los 5 aciertos seguidos con la racha x1, x1.5 y x2
+    private const PUNTOS_MAXIMOS_SIN_TIEMPO = 850;
+
     public function retosDelNivel(Request $request, $id)
     {
         $request->validate(['modo' => 'nullable|in:normal,hardcore']);
@@ -18,15 +28,15 @@ class PartidaController extends Controller
         $nivel = Nivel::findOrFail($id);
         $hardcore = $request->query('modo') === 'hardcore';
 
-        // (Jared) saco 5 al azar del modo elegido para que cada partida no salga igual
+        // (Jared) saco los retos al azar del modo elegido para que cada partida no salga igual
         $retos = Reto::where('nivel_id', $nivel->id)
             ->where('hardcore', $hardcore)
             ->inRandomOrder()
-            ->limit(5)
+            ->limit(self::RETOS_POR_PARTIDA)
             ->get();
 
-        // (Jared) si el nivel aun no tiene 5 retos en este modo no deja empezar la partida porque no tendría lógica
-        if ($retos->count() < 5) {
+        // (Jared) si el nivel aun no tiene suficientes retos en este modo no deja empezar la partida porque no tendría lógica
+        if ($retos->count() < self::RETOS_POR_PARTIDA) {
             return response()->json([
                 'message' => 'Este nivel todavía no tiene suficientes retos en este modo.',
             ], 422);
@@ -35,8 +45,7 @@ class PartidaController extends Controller
         return response()->json([
             'nivel' => $nivel,
             'modo' => $hardcore ? 'hardcore' : 'normal',
-            // (Jared) en hardcore hay 10 segundos menos por reto
-            'segundos' => $hardcore ? $nivel->segundos - 10 : $nivel->segundos,
+            'segundos' => $this->segundosPorReto($nivel, $hardcore),
             'retos' => $retos,
         ]);
     }
@@ -44,11 +53,10 @@ class PartidaController extends Controller
     public function guardar(Request $request)
     {
         $datos = $request->validate([
-            'codigo' => 'nullable|string|exists:jugadores,codigo',
-            'apodo' => ['required_without:codigo', 'string', 'max:30', 'regex:' . Jugador::FORMATO_APODO],
+            'codigo' => 'required|string|exists:jugadores,codigo',
             'nivel_id' => 'required|integer|exists:niveles,id',
             'hardcore' => 'sometimes|boolean',
-            'aciertos' => 'required|integer|min:0|max:5',
+            'aciertos' => 'required|integer|min:0|max:' . self::RETOS_POR_PARTIDA,
             'tiempo_total' => 'required|integer|min:0',
             'puntaje' => 'required|integer|min:0',
         ]);
@@ -56,10 +64,10 @@ class PartidaController extends Controller
         $hardcore = $request->boolean('hardcore');
         $nivel = Nivel::find($datos['nivel_id']);
 
-        // (Jared) calculo el puntaje maximo posible en este nivel para rechazar puntajes inventados mas que todo para prevenir vulneravilidades
-        // (Jared) depende del tiempo por reto del nivel, porque los segundos que sobran tambien dan puntos
-        $segundos = $hardcore ? $nivel->segundos - 10 : $nivel->segundos;
-        $maximo = 850 + 5 * $segundos + ($hardcore ? 0 : 10);
+        // (Jared) calculo el puntaje maximo posible en este nivel para rechazar puntajes inventados y prevenir vulnerabilidades
+        // (Jared) cada segundo que sobra da un punto, y en normal la emergencia puede sumar sus segundos una vez
+        $segundos = $this->segundosPorReto($nivel, $hardcore);
+        $maximo = self::PUNTOS_MAXIMOS_SIN_TIEMPO + self::RETOS_POR_PARTIDA * $segundos + ($hardcore ? 0 : self::SEGUNDOS_EMERGENCIA);
 
         if ($datos['puntaje'] > $maximo) {
             throw ValidationException::withMessages([
@@ -67,12 +75,8 @@ class PartidaController extends Controller
             ]);
         }
 
-        if (isset($datos['codigo'])) {
-            $jugador = Jugador::where('codigo', $datos['codigo'])->first();
-        } else {
-            // (Jared) el juego ya crea el codigo en el inicio, esto queda por si alguien manda solo el apodo
-            $jugador = Jugador::crearConApodo($datos['apodo']);
-        }
+        // (Jared) el jugador ya existe porque se crea en el inicio con POST /api/jugadores
+        $jugador = Jugador::where('codigo', $datos['codigo'])->first();
 
         $partida = Partida::create([
             'jugador_id' => $jugador->id,
@@ -90,18 +94,24 @@ class PartidaController extends Controller
         ], 201);
     }
 
+    // (Jared) en hardcore hay menos segundos por reto
+    private function segundosPorReto($nivel, $hardcore)
+    {
+        return $hardcore ? $nivel->segundos - self::SEGUNDOS_MENOS_HARDCORE : $nivel->segundos;
+    }
+
     private function estrellas($aciertos, $puntaje, $hardcore)
     {
-        // (Jared) en el modo hardcore no hay estrellas y con menos de 3 aciertos es gameover por los corazones
-        if ($hardcore || $aciertos < 3) {
+        // (Jared) en el modo hardcore no hay estrellas y con menos aciertos que esos es gameover por los corazones
+        if ($hardcore || $aciertos < self::ACIERTOS_PARA_PASAR) {
             return 0;
         }
 
-        if ($puntaje >= 750) {
+        if ($puntaje >= self::PUNTAJE_TRES_ESTRELLAS) {
             return 3;
         }
 
-        if ($puntaje >= 500) {
+        if ($puntaje >= self::PUNTAJE_DOS_ESTRELLAS) {
             return 2;
         }
 

@@ -1,14 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <!-- bicho -->
-  <g stroke="#1b2350" stroke-width="5" stroke-linecap="round">
-    <line x1="40" y1="52" x2="22" y2="44"/><line x1="40" y1="66" x2="20" y2="68"/><line x1="42" y1="80" x2="26" y2="92"/>
-    <line x1="80" y1="52" x2="98" y2="44"/><line x1="80" y1="66" x2="100" y2="68"/><line x1="78" y1="80" x2="94" y2="92"/>
-    <line x1="52" y1="30" x2="44" y2="16"/><line x1="68" y1="30" x2="76" y2="16"/>
-  </g>
-  <ellipse cx="60" cy="68" rx="24" ry="30" fill="#3ddc84" stroke="#1b2350" stroke-width="5"/>
-  <line x1="60" y1="42" x2="60" y2="96" stroke="#1b2350" stroke-width="4"/>
-  <circle cx="60" cy="38" r="13" fill="#3ddc84" stroke="#1b2350" stroke-width="5"/>
-  <circle cx="55" cy="36" r="3" fill="#1b2350"/><circle cx="65" cy="36" r="3" fill="#1b2350"/>
-  <!-- mira -->
-  <circle cx="60" cy="62" r="50" fill="none" stroke="#ff4d5e" stroke-width="5" stroke-dasharray="20 12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<g transform="translate(0,-1.8)">
+<path d="M17.5 16 Q11 24 6.5 31.5 Q12 38 16.5 46.5" transform="translate(0,3)" fill="none" stroke="#05081a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46 17 Q52.5 24.5 57.5 30.5 Q51.5 39 47.5 45.5" transform="translate(0,3)" fill="none" stroke="#05081a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.5 16 Q11 24 6.5 31.5 Q12 38 16.5 46.5" fill="none" stroke="#05081a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46 17 Q52.5 24.5 57.5 30.5 Q51.5 39 47.5 45.5" fill="none" stroke="#05081a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.5 16 Q11 24 6.5 31.5 Q12 38 16.5 46.5" fill="none" stroke="#3fa7ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46 17 Q52.5 24.5 57.5 30.5 Q51.5 39 47.5 45.5" fill="none" stroke="#3fa7ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(9 32 32)">
+<rect x="27.5" y="11" width="9" height="28" rx="4.5" transform="translate(0,3)" fill="#05081a"/>
+<circle cx="32" cy="49.5" r="5.5" transform="translate(0,3)" fill="#05081a"/>
+<rect x="27.5" y="11" width="9" height="28" rx="4.5" fill="#ff4d5e" stroke="#05081a" stroke-width="2.5"/>
+<circle cx="32" cy="49.5" r="5.5" fill="#ff4d5e" stroke="#05081a" stroke-width="2.5"/>
+</g>
+</g>
 </svg>

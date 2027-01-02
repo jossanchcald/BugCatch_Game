@@ -47,7 +47,14 @@ type Accion =
   | { tipo: 'cerrarGlobito' }
   | { tipo: 'terminar' }
 
-const RETOS_POR_PARTIDA = 5
+// (Jared) las reglas del juego en un solo lugar, el backend usa los mismos valores
+const VIDAS_NORMAL = 3
+const VIDAS_HARDCORE = 1
+const PUNTOS_POR_ACIERTO = 100
+export const SEGUNDOS_EMERGENCIA = 10
+export const RACHA_EMERGENCIA = 3
+export const PUNTAJE_DOS_ESTRELLAS = 500
+export const PUNTAJE_TRES_ESTRELLAS = 750
 
 export const nombreTipo: Record<TipoError, string> = {
   lexico: 'léxico',
@@ -55,11 +62,15 @@ export const nombreTipo: Record<TipoError, string> = {
   semantico: 'semántico',
 }
 
-// (Jared) en hardcore no hay estrellas, en normal 1 por pasar, 2 desde 500 y 3 desde 750
+export function vidasIniciales(hardcore: boolean) {
+  return hardcore ? VIDAS_HARDCORE : VIDAS_NORMAL
+}
+
+// (Jared) en hardcore no hay estrellas, en normal 1 por pasar y las otras dos segun el puntaje
 export function estrellas(vidas: number, puntaje: number, hardcore: boolean) {
   if (vidas === 0 || hardcore) return 0
-  if (puntaje >= 750) return 3
-  if (puntaje >= 500) return 2
+  if (puntaje >= PUNTAJE_TRES_ESTRELLAS) return 3
+  if (puntaje >= PUNTAJE_DOS_ESTRELLAS) return 2
   return 1
 }
 
@@ -70,22 +81,24 @@ export function multiplicador(racha: number) {
   return 1
 }
 
-export function crearEstado(retos: Reto[], segundos: number, hardcore: boolean, vistas: Ayuda[]): EstadoPartida {
-  // (Jared) el backend ya manda los retos en desorden y los segundos con los 10 de menos si es hardcore
-  const elegidos = retos.slice(0, RETOS_POR_PARTIDA)
-  const tiempo = segundos
+export function formatoTiempo(segundos: number) {
+  const s = Math.max(segundos, 0)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
 
+export function crearEstado(retos: Reto[], segundos: number, hardcore: boolean, vistas: Ayuda[]): EstadoPartida {
+  // (Jared) el backend ya manda los 5 retos en desorden y los segundos con los de menos si es hardcore
   return {
-    retos: elegidos,
+    retos,
     hardcore,
-    segundos: tiempo,
+    segundos,
     indice: 0,
-    vidas: hardcore ? 1 : 3,
+    vidas: vidasIniciales(hardcore),
     racha: 0,
     aciertos: 0,
     puntaje: 0,
-    tiempo,
-    tiempoMaximo: tiempo,
+    tiempo: segundos,
+    tiempoMaximo: segundos,
     tiempoTotal: 0,
     linea: null,
     fase: 'jugando',
@@ -138,8 +151,8 @@ export function partidaReducer(estado: EstadoPartida, accion: Accion): EstadoPar
       if (!correcta) return fallar(estado, false)
 
       const racha = estado.racha + 1
-      // (Jared) 100 por el multiplicador mas 1 punto por cada segundo que sobro
-      const puntos = 100 * multiplicador(racha) + estado.tiempo
+      // (Jared) los puntos del acierto por el multiplicador mas 1 punto por cada segundo que sobro
+      const puntos = PUNTOS_POR_ACIERTO * multiplicador(racha) + estado.tiempo
 
       return {
         ...estado,
@@ -154,13 +167,13 @@ export function partidaReducer(estado: EstadoPartida, accion: Accion): EstadoPar
     }
 
     case 'emergencia': {
-      const sePuede = !estado.hardcore && !estado.emergenciaUsada && estado.racha >= 3 && estado.fase === 'jugando'
+      const sePuede = !estado.hardcore && !estado.emergenciaUsada && estado.racha >= RACHA_EMERGENCIA && estado.fase === 'jugando'
       if (!sePuede) return estado
       return {
         ...estado,
         pista: reto.tipo_error,
-        tiempo: estado.tiempo + 10,
-        tiempoMaximo: estado.tiempoMaximo + 10,
+        tiempo: estado.tiempo + SEGUNDOS_EMERGENCIA,
+        tiempoMaximo: estado.tiempoMaximo + SEGUNDOS_EMERGENCIA,
         racha: 0,
         emergenciaUsada: true,
       }
@@ -169,7 +182,7 @@ export function partidaReducer(estado: EstadoPartida, accion: Accion): EstadoPar
     case 'siguiente': {
       if (estado.fase !== 'respondido') return estado
       // (Jared) el globito de emergencia sale la primera vez que se puede usar
-      const mostrarEmergencia = !estado.hardcore && !estado.emergenciaUsada && estado.racha >= 3 && !estado.vistas.includes('emergencia')
+      const mostrarEmergencia = !estado.hardcore && !estado.emergenciaUsada && estado.racha >= RACHA_EMERGENCIA && !estado.vistas.includes('emergencia')
 
       return {
         ...estado,

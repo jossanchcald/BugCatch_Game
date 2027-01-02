@@ -4,7 +4,7 @@ import Corazones from './Corazones'
 import Estrellas from './Estrellas'
 import Reporte from './Reporte'
 import CargandoSiTarda from './CargandoSiTarda'
-import { nombreTipo } from '../logica/partida'
+import { PUNTAJE_DOS_ESTRELLAS, PUNTAJE_TRES_ESTRELLAS, formatoTiempo, nombreTipo, vidasIniciales } from '../logica/partida'
 import type { Jugada } from '../logica/partida'
 import type { Nivel } from '../types'
 import '../styles/resultado.css'
@@ -37,10 +37,6 @@ function Flecha({ girar = false }: { girar?: boolean }) {
   )
 }
 
-function formatoTiempo(segundos: number) {
-  return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`
-}
-
 export default function Resultado(props: Props) {
   const { nivel, siguiente, hardcore, historial, vidas } = props
   const [actual, setActual] = useState(0)
@@ -49,7 +45,7 @@ export default function Resultado(props: Props) {
 
   const perdio = vidas === 0
   // (Jared) en vez de explicar las reglas le digo cuanto le falta para la siguiente estrella
-  const meta = props.estrellas === 1 ? 500 : 750
+  const meta = props.estrellas === 1 ? PUNTAJE_DOS_ESTRELLAS : PUNTAJE_TRES_ESTRELLAS
   const mostrarMeta = !hardcore && !perdio && props.estrellas < 3
   const jugada = historial[actual]
   const reto = jugada.reto
@@ -92,7 +88,7 @@ export default function Resultado(props: Props) {
                 {props.aciertos} de {historial.length} aciertos
               </span>
               <span>{formatoTiempo(props.tiempoTotal)} min</span>
-              <Corazones vidas={vidas} total={hardcore ? 1 : 3} />
+              <Corazones vidas={vidas} total={vidasIniciales(hardcore)} />
             </div>
 
             {mostrarMeta && (

@@ -1,4 +1,4 @@
-// (Jared) tipos con la misma forma que devuelve el backend, asi al conectar no hay que cambiar nada xd
+// (Jared) tipos con la misma forma que devuelve el backend
 
 export type TipoError = 'lexico' | 'sintactico' | 'semantico'
 
@@ -24,17 +24,6 @@ export interface Jugador {
   id: number
   apodo: string
   codigo: string
-}
-
-export interface Partida {
-  id: number
-  jugador_id: number
-  nivel_id: number
-  hardcore: boolean
-  aciertos: number
-  tiempo_total: number
-  puntaje: number
-  estrellas: number
 }
 
 // (Leiner) cada modo tiene su propio ranking
